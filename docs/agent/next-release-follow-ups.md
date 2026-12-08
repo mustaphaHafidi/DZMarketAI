@@ -4,6 +4,34 @@ Mis a jour : 2026-11-20. Cette fiche ne contient que les constats utiles
 depuis les dernieres releases. Elle ne remplace ni les logs de production ni
 les tests de release.
 
+## Audit vehicules et parite - 2026-12-08
+
+Versions publiees (verifiees le 2026-12-08) :
+
+| Plateforme | Version publique | Vehicules | Numero par annonce + categorie en edition |
+| --- | --- | --- | --- |
+| Web | 1.0.10, build du 2026-11-22 | oui | oui |
+| Android (Play) | 1.0.10+49 (2026-11-19) | oui | non |
+| iOS (App Store) | 1.0.9 (2026-11-06) | non | non |
+
+iOS build 50 est sur TestFlight, jamais soumis a l'App Store.
+
+Code du 2026-12-08 :
+
+- Edition d'un vehicule depuis "Mes annonces" : le formulaire vehicule revient
+  (categorie resolue depuis `category_id`) et la livraison reste "retrait".
+- Migration `20261208100000` appliquee en production (rollback + test dans
+  `supabase/`, 21/21).
+
+Reste a faire (decisions fondateur) :
+
+1. Publier le build 51 (web, Android, iOS).
+2. Confidentialite : suite a planifier avec une mise a jour de l'app (detail
+   donne au fondateur hors depot, le depot est public).
+3. Vehicules : remplacer "Acheter maintenant" par un bouton de contact.
+4. Prix : afficher "Prix a discuter" pour un prix symbolique ; aide DA/centimes.
+5. Contraintes SQL sur prix, annee, kilometrage et numero de contact.
+
 ## Numero de contact par annonce vehicule - 2026-11-22
 
 - Le precedent interrupteur reutilisait `profiles.phone`, ce qui ne permettait

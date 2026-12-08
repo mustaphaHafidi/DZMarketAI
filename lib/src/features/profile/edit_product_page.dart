@@ -171,6 +171,15 @@ class _EditProductPageState extends State<EditProductPage> {
     setState(() {
       _categories = items;
       _loadingCategories = false;
+      // "Mes annonces" lit sans jointure : seul category_id est connu.
+      if ((_categorySlug ?? '').isEmpty) {
+        for (final item in items) {
+          if (item['id'] == _categoryId) {
+            _categorySlug = item['slug'];
+            break;
+          }
+        }
+      }
       if (items.isEmpty) {
         _categoryLoadError = L10n.tr(
           context,
@@ -232,6 +241,14 @@ class _EditProductPageState extends State<EditProductPage> {
   Future<void> _save() async {
     setState(() => _saving = true);
     try {
+      // Sans categories on ne sait pas si c'est un vehicule : ne rien ecrire.
+      if ((_categorySlug ?? '').isEmpty &&
+          (_categoryId ?? '').isNotEmpty &&
+          _categories.isEmpty) {
+        throw FormatException(
+          L10n.tr(context, 'listing.add.error_no_categories'),
+        );
+      }
       final isVehicle = _isVehicleListing;
       final price = InputSanitizer.parseAmount(_priceCtrl.text, min: 0);
       final stock = isVehicle
@@ -510,7 +527,7 @@ class _EditProductPageState extends State<EditProductPage> {
         title: Text(L10n.tr(context, 'listing.edit.title')),
         actions: [
           TextButton(
-            onPressed: _saving ? null : _save,
+            onPressed: _saving || _loadingCategories ? null : _save,
             child: _saving
                 ? const SizedBox(
                     width: 16,
@@ -1084,7 +1101,7 @@ class _EditProductPageState extends State<EditProductPage> {
             ],
             const SizedBox(height: 24),
             FilledButton.icon(
-              onPressed: _saving ? null : _save,
+              onPressed: _saving || _loadingCategories ? null : _save,
               icon: const Icon(Icons.save),
               label: Text(L10n.tr(context, 'common.save')),
             ),

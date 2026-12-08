@@ -33,4 +33,7 @@ Use this gate for every change touching `vehicles` or `vehicles-*`.
    deploy. Stop immediately if any gate fails; retain the current production
    release and one rollback.
 
+6. Reopen the vehicle from "Mes annonces" > Edit: the vehicle form must show,
+   not the parcel form. That list loads rows without the category join.
+
 No agent may call a deployment "finished" from a successful build alone.

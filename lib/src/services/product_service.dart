@@ -754,7 +754,8 @@ class ProductService {
     if (isArchived != null) payload['is_archived'] = isArchived;
     if (isVehicleListing) {
       payload.addAll({
-        'delivery_options': const <String>[],
+        // Jamais vide : une liste vide autorise le paiement a la livraison.
+        'delivery_options': const <String>['pickup'],
         'shipping_free': false,
         'exchange_after_delivery': false,
         'insurance_active': false,
