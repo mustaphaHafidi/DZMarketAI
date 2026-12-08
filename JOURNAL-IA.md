@@ -9,6 +9,16 @@ journal des changements. Le détail opérationnel reste dans `docs/agent/`.
 
 ---
 
+## 2026-12-08 — Claude : nettoyage disque (safe-space-cleanup)
+
+- `dzm-app-01` : cache apt vidé ; supprimé `/var/www/dzmarket-web.old` (build 46)
+  et `dzmarket-web-rollback-20261122154500` (build 49). Retour arrière gardé :
+  `/var/www/dzmarket-web.rollback.20261208-134840`. Disque : 78 % (17 Go libres).
+- `www`, `app`, `api` : 200 avant et après ; 13 conteneurs actifs.
+- `dzm-db-01` (4 %) et `dzm-storage-01` (3 %) : rien à faire.
+- PC : `flutter clean` (~2,4 Go). Avant de relancer : `flutter pub get`.
+- Non touché (décision fondateur) : base `_supabase` (journaux analytics, 37 Go).
+
 ## 2026-12-08 — Claude : véhicules, build 51 publié (web, Android, iOS)
 
 - Migration `20261208100000` appliquée en prod (21/21) ; sauvegarde avant :
