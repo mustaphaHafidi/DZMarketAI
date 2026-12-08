@@ -75,12 +75,18 @@ const extractList = (decoded: unknown): Array<Record<string, unknown>> => {
 };
 
 const consumeRateLimit = async (
-  supabase: ReturnType<typeof createClient>,
+  _caller: ReturnType<typeof createClient>,
   key: string,
   limit: number,
   windowSeconds: number,
 ) => {
-  const { data, error } = await supabase.rpc("consume_rate_limit", {
+  // consume_rate_limit is server-only: never call it with the caller's JWT.
+  const server = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    { auth: { persistSession: false } },
+  );
+  const { data, error } = await server.rpc("consume_rate_limit", {
     p_key: key,
     p_limit: limit,
     p_window_seconds: windowSeconds,
@@ -115,7 +121,10 @@ const fetchWithRetry = async (
   let lastError: unknown = null;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      const resp = await fetch(url, init);
+      const resp = await fetch(url, {
+        ...init,
+        signal: init.signal ?? AbortSignal.timeout(15000),
+      });
       if (!isRetryableStatus(resp.status) || attempt === maxAttempts) return resp;
       const retryAfterMs = parseRetryAfterMs(resp.headers.get("Retry-After"));
       const jitter = Math.floor(Math.random() * 120);

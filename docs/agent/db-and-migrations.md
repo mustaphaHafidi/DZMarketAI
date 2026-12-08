@@ -27,6 +27,19 @@ Read this for schema, SQL, RPC, RLS, and production DB work.
 - `categories`: labels are user-facing FR/AR data; preserve UTF-8 when applying SQL remotely. Use base64 or a file transfer, not a lossy shell paste from Windows.
 - RLS policies: never bypass without a service role edge function reason.
 
+## Function Privileges (mandatory for every new function)
+
+- Supabase default privileges grant EXECUTE to `anon` and `authenticated`.
+  `revoke ... from public` does NOT remove them: always write
+  `revoke execute on function ... from public, anon, authenticated;` then grant
+  only the roles that need it.
+- A check like `if auth.uid() is not null and ... then raise` lets guests through.
+  Test `auth.uid() is null` explicitly, or revoke `anon`.
+- Edge functions calling server-only RPCs must use the service-role client
+  without the caller's `Authorization` header.
+- Regression test, on a throwaway copy of the schema only:
+  `psql -v phase=2 -f supabase/tests/privileged_functions_test.sql`.
+
 ## Production Guardrails
 
 - Do not paste secrets in SQL files.

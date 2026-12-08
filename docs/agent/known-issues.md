@@ -30,6 +30,13 @@ Read this when investigating regressions or recent release bugs.
 - Arranged delivery should create chat/system guidance, not decrement stock automatically unless a real order reserve/purchase flow requires it.
 - Any stock mutation needs a test proving arranged delivery does not reserve or decrement unexpectedly.
 
+## Parcel Tracking Never Advances
+
+- 2026-12-08: 53 shipments still `shipped` (created February to July). `shipments`
+  has no `events` column, so the job runner cannot see carrier progress and keeps
+  selecting them for the 96h reminder. Product decision needed (carrier status
+  sync, or close old shipments). The reminder is now a no-op once posted.
+
 ## Documentation Drift
 
 - Older docs from February-April are often stale after release work.

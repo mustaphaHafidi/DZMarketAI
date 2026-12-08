@@ -66,12 +66,18 @@ const clientIp = (req: Request) => {
 };
 
 const consumeRateLimit = async (
-  supabase: ReturnType<typeof createClient>,
+  _caller: ReturnType<typeof createClient>,
   key: string,
   limit: number,
   windowSeconds: number,
 ) => {
-  const { data, error } = await supabase.rpc("consume_rate_limit", {
+  // consume_rate_limit is server-only: never call it with the caller's JWT.
+  const server = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    { auth: { persistSession: false } },
+  );
+  const { data, error } = await server.rpc("consume_rate_limit", {
     p_key: key,
     p_limit: limit,
     p_window_seconds: windowSeconds,
@@ -1406,7 +1412,7 @@ serve(async (req) => {
       60,
     );
     if (!userOk || !ipOk) {
-      await supabaseUser.rpc("log_abuse", {
+      await supabaseAdmin.rpc("log_abuse", {
         p_user_id: userId,
         p_ip: ip,
         p_type: "rate_limit",
@@ -1565,7 +1571,7 @@ serve(async (req) => {
   }
 
   if (payload.async === true && !isServiceRole) {
-    const { data: jobId } = await supabaseUser.rpc("enqueue_job", {
+    const { data: jobId } = await supabaseAdmin.rpc("enqueue_job", {
       p_type: "create_shipment",
       p_payload: payload,
       p_run_at: null,
@@ -2931,7 +2937,7 @@ serve(async (req) => {
     // Ignore chat event errors; shipment generation should still succeed.
   }
 
-  await supabaseUser.rpc("log_audit", {
+  await supabaseAdmin.rpc("log_audit", {
     p_actor_id: effectiveUserId,
     p_action: "create_shipment",
     p_entity: "orders",

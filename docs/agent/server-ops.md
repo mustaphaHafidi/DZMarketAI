@@ -23,6 +23,20 @@ Read this for production checks, Supabase self-hosting, Hetzner, web deploy, and
 - Check container health before changes.
 - Check `https://app.dzmarket.pro` and `https://api.dzmarket.pro` headers before and after deploy.
 
+## Database Backups
+
+- The database runs in the `supabase-db` container on the app server (database
+  `postgres`). `_supabase` holds only analytics logs.
+- Manual backup `/opt/supabase/backups/db-postgres-20261208-082750.dump`, restore
+  verified 2026-12-08 in an isolated container (row counts identical).
+- NOT automated yet: `infra/hetzner/backup/dzmarket-db-backup.sh` needs founder
+  approval before installing its cron. Check this before saying backups exist.
+
+## Edge Function Smoke Test
+
+- `ssh root@<app> 'bash -s' < scripts/smoke_edge_functions.sh` before and after
+  deploying functions; outputs must be identical. Creates and deletes one account.
+
 ## Push Diagnostics
 
 Check whether the problem is token registration or FCM/APNs delivery:

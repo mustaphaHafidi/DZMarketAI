@@ -458,9 +458,9 @@ class AuthService {
               .maybeSingle(),
         );
         if (retry == null) return null;
-        return _applyProfileLocale(Profile.fromJson(retry));
+        return await _applyProfileLocale(Profile.fromJson(retry));
       }
-      return _applyProfileLocale(Profile.fromJson(response));
+      return await _applyProfileLocale(Profile.fromJson(response));
     } on PostgrestException catch (e) {
       // If the session expired or schema cache failed, sign out to force a clean state.
       if (e.code == 'PGRST301' ||

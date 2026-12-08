@@ -105,6 +105,7 @@ const checkImage = async (
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: params,
+      signal: AbortSignal.timeout(15000),
     },
   );
   if (!resp.ok) {
@@ -137,6 +138,7 @@ const checkText = async (
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: params,
+      signal: AbortSignal.timeout(15000),
     },
   );
   if (!resp.ok) {

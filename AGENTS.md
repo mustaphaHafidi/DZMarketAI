@@ -9,3 +9,10 @@
 - Never commit or print secrets, private keys, plist contents, keystores, passwords, service-role keys, or token values.
 - When code/config/deploy behavior changes, update the matching `docs/agent/*.md` instruction file in the same turn.
 - Commit only intentional files and push after verification when Git auth/remote are available.
+
+## Dedicated DZMarket chat (founder rule, 2026-12-08)
+
+- The Claude Code chat `e52759a9` is reserved for DZMarket only. In that chat, work in
+  `C:\src\dzmarket` and never touch El-Himma, Mihna, Keeptra or Mithaq.
+- That chat was opened from `C:\src\ElHimma`: use absolute paths and do not apply
+  El-Himma's rules to DZMarket.

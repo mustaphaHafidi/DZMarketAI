@@ -8,12 +8,18 @@ const corsHeaders = {
 };
 
 const consumeRateLimit = async (
-  supabase: ReturnType<typeof createClient>,
+  _caller: ReturnType<typeof createClient>,
   key: string,
   limit: number,
   windowSeconds: number,
 ) => {
-  const { data, error } = await supabase.rpc("consume_rate_limit", {
+  // consume_rate_limit is server-only: never call it with the caller's JWT.
+  const server = createClient(
+    Deno.env.get("SUPABASE_URL") ?? "",
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+    { auth: { persistSession: false } },
+  );
+  const { data, error } = await server.rpc("consume_rate_limit", {
     p_key: key,
     p_limit: limit,
     p_window_seconds: windowSeconds,

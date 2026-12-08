@@ -9,6 +9,25 @@ journal des changements. Le détail opérationnel reste dans `docs/agent/`.
 
 ---
 
+## 2026-12-08 — Claude : sécurité SQL, rappels de colis, sauvegarde vérifiée (PROD)
+
+- **Faille corrigée** : des fonctions `SECURITY DEFINER` étaient exécutables par un
+  visiteur (annuler les commandes, écrire de faux messages système, lire les fils
+  de commande, envoyer des notifications). Migrations `20261208090000` et `092000`.
+- **Bug corrigé** : le rappel de colis réécrivait 20 conversations chaque minute
+  (`20261208091000`) ; 7 aperçus réparés.
+- 6 fonctions serveur redéployées (clé serveur pour les RPC internes, délai 15 s).
+- `20261208093000` : `search_path` fixé, 27 index de clés étrangères.
+- Preuves : test SQL 52/52 sur copie de structure, smoke serveur identique avant /
+  après, job runner OK, `flutter analyze` 0, `flutter test` 181 OK.
+- Sauvegarde manuelle 08:27 restaurée avec succès. **Automatisation à faire**
+  (script `infra/hetzner/backup/`, cron non installé, en attente du fondateur).
+- Retour arrière : `supabase/rollback/` + `/opt/supabase/backups/*before*`.
+- À faire : durcissement d'un identifiant serveur (détail donné au fondateur hors
+  dépôt, le dépôt est public) ; journaux analytics = 37 Go.
+
+---
+
 ## Règles (rappel court)
 
 - Le code / les migrations / la config **live** priment sur les vieux docs et les vieux chats.
