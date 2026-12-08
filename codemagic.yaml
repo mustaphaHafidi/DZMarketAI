@@ -90,3 +90,20 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
+
+  # Lance a la main, apres ios-testflight : soumet le build deja envoye a la
+  # revue Apple (publication automatique apres approbation). Pas de rebuild.
+  ios-app-store-review:
+    name: DZMarket iOS soumission App Store
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    integrations:
+      app_store_connect: dzmarket_appstore
+    environment:
+      vars:
+        APP_BUILD_NAME: "1.0.10"
+        APP_BUILD_NUMBER: "51"
+    scripts:
+      - name: Soumettre le build a la revue Apple
+        script: |
+          python3 scripts/ios_submit_review.py
