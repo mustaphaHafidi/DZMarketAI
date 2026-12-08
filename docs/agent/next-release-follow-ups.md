@@ -37,6 +37,33 @@ Reste a faire (decisions fondateur) :
 4. Prix : afficher "Prix a discuter" pour un prix symbolique ; aide DA/centimes.
 5. Contraintes SQL sur prix, annee, kilometrage et numero de contact.
 
+## Audit des erreurs - 2026-12-08 (a faire, rien de corrige)
+
+Lecture seule de `app_errors` (39 lignes depuis le 08/11, surtout reseau).
+Pas d'urgence. Devient urgent si le "Null check" revient chez plusieurs
+utilisateurs, si des utilisateurs ne peuvent plus se connecter, ou si les 504
+se multiplient sur une meme journee.
+
+6. Connexion : "Null check" quand l'ecran est deja ferme. Tester `mounted`
+   avant `setState` dans les 3 `catch` de `_signIn()` (`sign_in_page.dart`),
+   ajouter un test, et ne pas faire echouer une connexion reussie si la
+   lecture du profil echoue passagerement (`auth_service.dart`, `signIn`).
+7. `profiles` n'a ni `lang` ni `preferences` : langue et preferences ne sont
+   pas gardees cote serveur, et la creation d'un profil par l'app envoie ces
+   champs. Quelques comptes sont sans profil. Migration soumise a l'accord du
+   fondateur ; colonnes nullables sans defaut, car les versions installees
+   appliquent deja `lang` des qu'il existe.
+8. Suivi des colis : le statut n'est jamais mis a jour. `job-runner` lit et
+   ecrit des colonnes absentes de `shipments` (`events`, `carrier`, `option`,
+   `delivery_mode`).
+9. Erreurs 504 sur des requetes profil (7, 2 utilisateurs) : origine non
+   prouvee, a confirmer avant tout correctif.
+10. `job-runner` : environ 2 700 appels `post_order_event` par heure sans
+    effet, et une requete `events` en 400 chaque minute (repli correct).
+11. Websocket temps reel : reponses 400, cause non examinee.
+12. Suivi des erreurs : enregistrer la version de l'app dans `app_errors` et
+    afficher l'heure locale dans l'ecran admin (aujourd'hui UTC).
+
 ## Numero de contact par annonce vehicule - 2026-11-22
 
 - Le precedent interrupteur reutilisait `profiles.phone`, ce qui ne permettait

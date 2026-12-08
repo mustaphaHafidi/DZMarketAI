@@ -9,6 +9,11 @@ journal des changements. Le détail opérationnel reste dans `docs/agent/`.
 
 ---
 
+## 2026-12-08 — Claude : audit des erreurs de l'app (lecture seule)
+
+- `app_errors` : 39 lignes depuis le 08/11, surtout réseau. Rien corrigé ni déployé.
+- À faire noté : `docs/agent/next-release-follow-ups.md`, points 6 à 12.
+
 ## 2026-12-08 — Claude : nettoyage disque (safe-space-cleanup)
 
 - `dzm-app-01` : cache apt vidé ; supprimé `/var/www/dzmarket-web.old` (build 46)
