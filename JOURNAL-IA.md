@@ -9,6 +9,22 @@ journal des changements. Le détail opérationnel reste dans `docs/agent/`.
 
 ---
 
+## 2026-12-08 — Claude : véhicules, build 51 publié (web, Android, iOS)
+
+- Migration `20261208100000` appliquée en prod (21/21) ; sauvegarde avant :
+  `/root/db-backups/dzmarket-pre-20261208100000.dump` (à garder).
+- Web 1.0.10+51 en ligne ; retour arrière :
+  `/var/www/dzmarket-web.rollback.20261208-134840`.
+- Android : versionCode 51 en production (49 avant). iOS : 1.0.10 (51) soumise,
+  `WAITING_FOR_REVIEW`, publication automatique après accord (ar-SA, fr-FR).
+- Soumission iOS : workflow Codemagic `ios-app-store-review`
+  (`scripts/ios_submit_review.py`), à lancer après `ios-testflight`.
+- Preuves : `flutter analyze` 0, `flutter test` 183 OK / 2 ignorés, parcours web
+  visiteur OK, 0 erreur `app_errors` depuis la mise en ligne web.
+- Non vérifié : téléphone Android réel, création / édition véhicule connecté.
+- 23 annonces avaient perdu le paiement à la livraison (règle corrigée) : non
+  restaurées, le vendeur doit réenregistrer l'annonce.
+
 ## 2026-12-08 — Claude : sécurité SQL, rappels de colis, sauvegarde vérifiée (PROD)
 
 - **Faille corrigée** : des fonctions `SECURITY DEFINER` étaient exécutables par un

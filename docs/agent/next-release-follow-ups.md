@@ -1,20 +1,24 @@
 # DZMarket - Suivi prochaine version
 
-Mis a jour : 2026-11-20. Cette fiche ne contient que les constats utiles
+Mis a jour : 2026-12-08. Cette fiche ne contient que les constats utiles
 depuis les dernieres releases. Elle ne remplace ni les logs de production ni
 les tests de release.
 
 ## Audit vehicules et parite - 2026-12-08
 
-Versions publiees (verifiees le 2026-12-08) :
+Build 51 publie le 2026-12-08 (commit `82896e8`) :
 
-| Plateforme | Version publique | Vehicules | Numero par annonce + categorie en edition |
-| --- | --- | --- | --- |
-| Web | 1.0.10, build du 2026-11-22 | oui | oui |
-| Android (Play) | 1.0.10+49 (2026-11-19) | oui | non |
-| iOS (App Store) | 1.0.9 (2026-11-06) | non | non |
+| Plateforme | Etat verifie le 2026-12-08 |
+| --- | --- |
+| Web | 1.0.10+51 en ligne (`version.json`) |
+| Android (Play) | versionCode 51, piste production, `completed` |
+| iOS (App Store) | 1.0.10 (51) `WAITING_FOR_REVIEW`, publication auto apres accord |
 
-iOS build 50 est sur TestFlight, jamais soumis a l'App Store.
+Tant qu'Apple n'a pas approuve, l'App Store sert la 1.0.9 (sans vehicules).
+Si Apple refuse : lire le motif dans App Store Connect avant tout nouveau build.
+
+Non verifie : parcours sur un telephone Android reel et creation / edition d'une
+annonce vehicule avec un compte connecte (aucun appareil ni compte de test).
 
 Code du 2026-12-08 :
 
@@ -25,9 +29,10 @@ Code du 2026-12-08 :
 
 Reste a faire (decisions fondateur) :
 
-1. Publier le build 51 (web, Android, iOS).
-2. Confidentialite : suite a planifier avec une mise a jour de l'app (detail
+1. Confidentialite : suite a planifier avec une mise a jour de l'app (detail
    donne au fondateur hors depot, le depot est public).
+2. Etat du produit affiche en anglais ("like new", "good", "fair") sur les cartes
+   et la fiche : `_conditionValueLabel` dans `listings_page.dart`.
 3. Vehicules : remplacer "Acheter maintenant" par un bouton de contact.
 4. Prix : afficher "Prix a discuter" pour un prix symbolique ; aide DA/centimes.
 5. Contraintes SQL sur prix, annee, kilometrage et numero de contact.

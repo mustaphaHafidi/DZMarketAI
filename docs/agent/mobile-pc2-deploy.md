@@ -182,6 +182,16 @@ its own incremented build number (e.g. Android stays `49`, iOS moves to
 bumping**, even when the only reason is this collision, since it breaks the
 usual Android/iOS number parity.
 
+### App Store review submission (verified 2026-12-08)
+
+No App Store Connect key is needed on the PC. After `ios-testflight` has
+uploaded the build, trigger the workflow `ios-app-store-review` the same way
+(`workflowId = "ios-app-store-review"`), only when the founder asked to publish
+on the App Store. First set its `APP_BUILD_NAME` / `APP_BUILD_NUMBER` and the
+release notes in `scripts/ios_submit_review.py`, then commit and push. It
+releases automatically after approval. The proof is the step log line
+`RESULTAT version <x> : WAITING_FOR_REVIEW`, not the `finished` build status.
+
 ## Required Secrets Checklist
 
 Check presence only, never values:
