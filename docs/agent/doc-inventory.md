@@ -27,18 +27,8 @@ This file records what future agents should read, keep, archive, or ignore.
 
 Do not read these by default; they are historical and can mislead current work:
 
-- `PROJECT_CONTEXT.md`
-- `NEXT_STEPS.md`
 - `NEXT_UPDATES.md`
-- `SKILL_DZmarketAI.md`
-- `Skill_DB.md`
-- `docs/HANDOVER_PC2.md`
-- `docs/RELEASE_1_0_3_STABILITY_UPDATE.md`
-- `docs/GO_NO_GO_PUBLIC_LAUNCH.md`
 - `docs/LOAD_TEST_PLAN_1M.md`
-- `docs/READ_PATH_OPTIMIZATION_240_PLUS.md`
-- `docs/PUBLIC_LAUNCH_RUNBOOK_J0_J1.md`
-- `PLAN_1M_USERS.md`
 - `BUSINESS_PLAN_DZMARKET_24M.md`
 - `MARKETING_PLAN_DZMARKET_12M.md`
 

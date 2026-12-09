@@ -95,8 +95,6 @@ Outils standards:
 - `scripts/run_k6_mix_matrix.ps1`
 
 Runbooks:
-- `docs/GO_NO_GO_PUBLIC_LAUNCH.md`
-- `docs/PUBLIC_LAUNCH_RUNBOOK_J0_J1.md`
 - `docs/SLO_SLI_DZMARKET.md`
 - `docs/LOAD_TEST_PLAN_1M.md`
 

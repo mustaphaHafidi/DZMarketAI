@@ -80,4 +80,3 @@ Domaines:
 - `docs/SLO_SLI_DZMARKET.md`
 - `docs/LOAD_TEST_PLAN_1M.md`
 - `docs/QA_SMOKE_AND_LOCAL_CHECKLIST.md`
-- `docs/GO_NO_GO_PUBLIC_LAUNCH.md`

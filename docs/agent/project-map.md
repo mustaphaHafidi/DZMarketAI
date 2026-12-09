@@ -43,7 +43,7 @@ If startup fails on production builds, check missing `SUPABASE_URL` or `SUPABASE
 
 ## Source Of Truth
 
-- Current code beats `docs/HANDOVER_PC2.md`; the handover is useful only as historical context.
+- Current code beats any older handover or planning file; Git history holds the old ones.
 - `pubspec.yaml` version may differ from CI override values in `codemagic.yaml`.
 - Production server state must be verified live before claiming a deploy or fix is complete.
 

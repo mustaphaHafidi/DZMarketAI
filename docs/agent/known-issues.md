@@ -40,6 +40,6 @@ Read this when investigating regressions or recent release bugs.
 ## Documentation Drift
 
 - Older docs from February-April are often stale after release work.
-- Live code and production state win over `PROJECT_CONTEXT.md`, `NEXT_STEPS.md`, and `docs/HANDOVER_PC2.md`.
+- Live code and production state win over any older root or `docs/` file.
 - Keep old docs only as archives or references, not as default agent context.
 
