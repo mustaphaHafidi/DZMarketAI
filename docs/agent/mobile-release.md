@@ -1,5 +1,7 @@
 # Mobile Release Notes
 
+Updated: 2026-11-19
+
 Read this for Android/iOS release, Firebase, push, Codemagic, Play Console, TestFlight.
 
 ## Current Identities

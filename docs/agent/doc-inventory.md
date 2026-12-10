@@ -1,5 +1,7 @@
 # Documentation Inventory
 
+Updated: 2026-12-09
+
 This file records what future agents should read, keep, archive, or ignore.
 
 ## Primary Agent Docs

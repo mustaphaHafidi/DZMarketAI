@@ -1,5 +1,7 @@
 # Known Issues And Cautions
 
+Updated: 2026-12-09
+
 Read this when investigating regressions or recent release bugs.
 
 ## Recent iOS Push Path

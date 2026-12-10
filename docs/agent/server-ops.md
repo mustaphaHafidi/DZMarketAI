@@ -1,5 +1,7 @@
 # Server Ops Notes
 
+Updated: 2026-12-08
+
 Read this for production checks, Supabase self-hosting, Hetzner, web deploy, and logs.
 
 ## Scope
@@ -85,7 +87,8 @@ Check whether the problem is token registration or FCM/APNs delivery:
 - Serve `www.dzmarket.pro` and `app.dzmarket.pro` from the same artifact while
   keeping their host-specific behavior in the Flutter router; do not redirect
   the marketing root to the app root.
-- Never remove Supabase volumes, `/opt/supabase/docker/volumes`, DB files, buckets, uploads, `.env` files, keys, or active containers as part of routine cleanup.
+- Never remove Supabase volumes, `/opt/supabase/docker/volumes`, DB files, buckets, uploads, `.env` files,
+  keys, or active containers as part of routine cleanup.
   Docker images on `dzm-app-01` were checked 2026-10-13: all 13 images were
   100% active (0% reclaimable) — there was no dangling-image bloat to clear.
   Re-check with `docker system df` before ever running `docker image prune`;

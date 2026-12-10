@@ -1,5 +1,7 @@
 # Vehicle Release Gate
 
+Updated: 2026-12-08
+
 Use this gate for every change touching `vehicles` or `vehicles-*`.
 
 ## Product boundary

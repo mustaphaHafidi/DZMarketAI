@@ -1,5 +1,7 @@
 # Loop Engineer — DZMarket
 
+Updated: 2026-11-18
+
 Use `$dzmarket-loop-engineer` for one approved milestone at a time. Purpose:
 turn an already-approved decision into a verified, reviewable delivery — not
 to autonomously expand product scope, change pricing/monetization, or decide

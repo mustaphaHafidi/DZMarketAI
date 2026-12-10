@@ -1,5 +1,7 @@
 # DZMarket Project Map
 
+Updated: 2026-12-09
+
 Read this for general orientation only. Prefer live code over old docs.
 
 ## App Shape

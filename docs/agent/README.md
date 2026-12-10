@@ -1,6 +1,6 @@
 # DZMarket Agent Notes
 
-Updated: 2026-12-09
+Updated: 2026-12-10
 
 Purpose: keep future agent context small. Read only the file that matches the task.
 
@@ -12,7 +12,7 @@ Docs limits: one topic per file, 100 lines max, lines 150 chars max, `Updated:` 
 
 - Every task: read [`JOURNAL-IA.md`](../../JOURNAL-IA.md) first for shared status, open findings,
   and the latest verification; update its journal after the intervention.
-- Admin, COD, transporteurs, erreurs et conversations: read [admin-couriers-cod-audit-2026-09-08.md](admin-couriers-cod-audit-2026-09-08.md).
+- Admin, COD, transporteurs, jobs et conversations: read [admin-couriers-cod-audit-2026-09-08.md](admin-couriers-cod-audit-2026-09-08.md).
 - New or unclear task: read this file, then `project-map.md`.
 - Mobile build, Codemagic, TestFlight, Play Console, Firebase, APNs: read `mobile-release.md`.
 - SEO, page marketing, Google Search Console et presence IA: read `marketing-seo.md`.
@@ -36,6 +36,20 @@ Docs limits: one topic per file, 100 lines max, lines 150 chars max, `Updated:` 
 - Old documentation cleanup decisions: read `doc-inventory.md`.
 - Agent workflow, commits, pushes, and doc hygiene: read `workflow-rules.md`.
 - Autonomous milestone loop contract: read `loop-engineer.md`.
+
+## Code Paths
+
+Start from the matching row; paths are relative to the repo root.
+
+- Admin, COD, carriers: `lib/src/features/admin`, `lib/src/features/orders`, `lib/src/features/tracking`,
+  `supabase/functions/validate-courier`, `supabase/functions/create_shipment`.
+- Listings and vehicles: `lib/src/features/listings`, `supabase/functions/moderate-content`.
+- Chat and push: `lib/src/features/chat`, `lib/src/features/notifications`, `supabase/functions/job-runner`.
+- DB, RPC, RLS: `supabase/migrations`.
+- Mobile release: `codemagic.yaml`, `android/`, `ios/`, `scripts/build_android_prod.ps1`,
+  `tools/upload_play_bundle.py`.
+- Web, SEO, marketing page: `web/`, `lib/src/features/marketing`.
+- Tests and quality gate: `test/`, `scripts/run_quality_gate.ps1`.
 
 ## Rules
 

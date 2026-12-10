@@ -1,5 +1,7 @@
 # Agent Workflow Rules
 
+Updated: 2026-11-03
+
 Read this before changing code, config, deploy scripts, or project instructions.
 
 ## Default Flow

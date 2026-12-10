@@ -1,5 +1,7 @@
 # QA And Regression Notes
 
+Updated: 2026-11-19
+
 Read this before changing code or preparing a release.
 
 ## Baseline

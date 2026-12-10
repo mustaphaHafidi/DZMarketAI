@@ -1,5 +1,7 @@
 # DZMarket - ASO arabe et francais
 
+Updated: 2026-11-05
+
 Mise a jour : 2026-11-05. Cette fiche prepare les champs de recherche. Elle
 ne vaut pas publication : verifier chaque fiche publique apres validation.
 
@@ -23,10 +25,14 @@ version et un nouveau build. Associer les textes ci-dessous a la prochaine
 release mobile contenant le correctif de selection d'images; ne pas tenter de
 reutiliser le build 43 deja distribue.
 
-| Locale | Nom (30) | Sous-titre (30) | Mots-cles (100) |
-| --- | --- | --- | --- |
-| Arabe | `DZMarket | سوق الجزائر` | `بيع وشراء مع دردشة وتوصيل` | `إعلانات,متجر,سوق إلكتروني,تسوق,بيع مستعمل,شراء منتجات,طلبات,شحن,الجزائر,DZ Market` |
-| Francais | `DZMarket | Annonces Algérie` | `Vendre, acheter, livrer` | `annonces,vente,achat,occasion,produits,livraison,chat,Algerie,marketplace` |
+- Arabe
+  - Nom (30) : `DZMarket | سوق الجزائر`
+  - Sous-titre (30) : `بيع وشراء مع دردشة وتوصيل`
+  - Mots-cles (100) : `إعلانات,متجر,سوق إلكتروني,تسوق,بيع مستعمل,شراء منتجات,طلبات,شحن,الجزائر,DZ Market`
+- Francais
+  - Nom (30) : `DZMarket | Annonces Algérie`
+  - Sous-titre (30) : `Vendre, acheter, livrer`
+  - Mots-cles (100) : `annonces,vente,achat,occasion,produits,livraison,chat,Algerie,marketplace`
 
 Verifier aussi une URL de confidentialite pour chaque locale, enregistrer un
 champ a la fois, puis soumettre la nouvelle version avec un build frais.
