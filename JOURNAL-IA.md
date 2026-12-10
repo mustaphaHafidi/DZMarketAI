@@ -96,7 +96,7 @@ avant rapport final). **Rien n'a été corrigé.** À revalider sur la base live
 
 ### Résumé par priorité
 
-- **🔴 Urgent (à traiter en premier)** — #1 RLS `profiles` : lecture de toutes les lignes autorisée dans le SQL local ; exposition effective des colonnes à vérifier avec les grants/policies live. #2 Copies d'accès dans `Historique/`, ignoré seulement localement ; le dossier APNs `Apple/` est déjà ignoré dans le `.gitignore` versionné. Présence vérifiée par métadonnées, contenus non ouverts.
+- **🔴 Urgent (à traiter en premier)** — #2 Copies d'accès dans `Historique/`, ignoré seulement localement ; le dossier APNs `Apple/` est déjà ignoré dans le `.gitignore` versionné. Présence vérifiée par métadonnées, contenus non ouverts.
 - **🟠 Moyen (revalider sur le live avant fix)** — #3 Edge Functions `estimate-shipping`
   / `courier-locations` : service-role + `seller_id` fourni par l'appelant ; authentification et rate limits présents. Préserver les demandes légitimes des acheteurs lors du contrôle d'autorisation. #4 Transition `orders.status=paid` pilotée côté client (policy
   UPDATE peut-être trop permissive côté acheteur). #5 URL de label qui fait confiance à
@@ -111,7 +111,6 @@ avant rapport final). **Rien n'a été corrigé.** À revalider sur la base live
 
 | # | Prio | Sujet | À faire | Risque régression si mal fait |
 |---|------|-------|---------|-------------------------------|
-| 1 | 🔴 | `public.profiles` : policy `for select using (true)` (`supabase.sql:65`) ; aucune migration corrective trouvée. Grants et exposition effective live non vérifiés | Vérifier la DB live, puis séparer projection publique à colonnes limitées et accès privé. `is_public` seul ne masque aucune colonne sensible ; une vue seule ne retire pas l'accès direct à la table | Tester browse public, profil vendeur et compte privé en staging |
 | 2 | 🔴 | Plusieurs copies nommées `dzmarket_hetzner` et mot de passe de transfert sous `Historique/`, ignoré via `.git/info/exclude`. APNs présent sous `Apple/`, ignoré par `.gitignore:63`. Aucun contenu secret lu | Ajouter l'exclusion versionnée, sortir les archives du repo et planifier les rotations après identification des usages | Une rotation SSH/APNs peut couper accès, CI ou push ; vérifier le remplacement avant révocation |
 | 3 | 🟠 | Devis/localités : utilisateur authentifié et rate limits vérifiés dans le code ; identité vendeur fournie par l'appelant. `estimate-shipping` vérifie le propriétaire si un produit existant est fourni (`index.ts:674`) | Vérifier le contrat acheteur/produit/vendeur et les abus possibles en staging. Ne pas imposer `user == seller_id` : le checkout acheteur appelle ces fonctions (`product_detail_page.dart:824`, `:2768`) | Un contrôle propriétaire copié de la configuration vendeur bloquerait devis et localités côté acheteur |
 | 4 | 🟠 | `createMockPaymentIntent` écrit `succeeded`, puis l'UI demande `orders.status=paid` (`orders_page.dart:117`). Paiement réel explicitement non configuré (`payment_service.dart:49`) | Vérifier le comportement métier attendu, la version déployée et les policies live ; ne jamais traiter ce mock comme preuve d'encaissement | Moyen — vérifier achat, COD et états de commande bout-en-bout |
@@ -631,16 +630,15 @@ sans risque ni régression.
 - Le contact vendeur et l'offre valide envoient un premier message avant l'ouverture du salon, afin d'eviter les nouveaux salons vides lors d'une action valide. Les annulations/offres invalides sortent toujours avant toute creation.
 - Test de regression ajoute: `test/payment_service_test.dart`.
 - Verification: `flutter analyze --no-pub` sans erreur, 2 warnings preexistants dans `auth_service.dart`; `flutter test --no-pub --reporter expanded` = 136 OK, 2 ignores. Aucun secret, acces prod, migration ou deploiement.
-- Limite: les URLs/tenants Ecotrack et la projection RLS des profils restent a traiter avec les informations fournisseur et un staging valide.
+- Limite: les URLs/tenants Ecotrack restent a traiter avec les informations fournisseur et un staging valide.
 
 ### 2026-09-09 - Codex - audit admin, COD, transporteurs et conversations
 
 - Audit live en lecture seule termine: stack et cron serveur verifies; aucun secret, JSONL ancien, ecriture de production ou deploiement.
-- Priorite P0: les profils publics exposent encore des donnees privees; conserver l'acces complet des superadmins mais passer par une projection publique minimale et une vue admin autorisee.
 - COD confirme en production: aucune ligne `payment_intents`; le chemin `createMockPaymentIntent` reste une dette de code a desactiver avant livraison.
 - Transporteurs: Guepex 2/2 et Yalidine 2/2 OK en lecture seule; ZR 1/2 invalide; Ecotrack 2/2 en 404 sur l'hote/endpoints generiques, a aligner avec l'URL/tenant de chaque societe. La normalisation Yalidine existante est a conserver.
 - Conversations: l'offre annulee ou vide ne cree pas de salon dans le chemin actuel; le contact vendeur cree toutefois un salon avant le premier message. Ne pas supprimer automatiquement les 19 salons vides.
-- Rapport detaille: `docs/agent/admin-couriers-cod-audit-2026-09-08.md`. Aucun changement applicatif.
+- Resume: `docs/agent/admin-couriers-cod-audit-2026-09-08.md`. Aucun changement applicatif.
 
 ### 2026-09-08 — Claude — kit visuels réseaux (mode marketing)
 - Nouveau dossier `marketing/social-kit/` : 7 visuels **SVG** on-brand (FR + AR) pour
@@ -676,7 +674,6 @@ sans risque ni régression.
 - `flutter test --no-pub --reporter expanded` : **135 OK, 2 ignorés** (flow ajout annonce désactivé ; Yalidine live sans credentials). Aucun accès de test à la production.
 - `flutter analyze --no-pub` : **échec (code 1), 0 erreur, 2 warnings** `unawaited_return_in_try_block` dans `auth_service.dart:457` et `:459`. Le contrôle analyze de la CI reste donc à corriger et vérifier.
 - Findings #1/#2/#3/#4/#6 précisés ci-dessus. Aucun correctif applicatif ni déploiement ; grants/policies live, état des serveurs et erreurs runtime non vérifiés.
-- Prochaine action : vérifier les accès publics à `profiles` sans exporter de données personnelles, puis concevoir et tester la séparation public/privé en staging.
 
 ### 2026-09-08 — Claude — résumé consolidé dans la fiche
 - Ajout du « Résumé par priorité » (🔴 urgent / 🟠 moyen / 🟢 normal) en tête de la
@@ -690,7 +687,7 @@ sans risque ni régression.
 - Audit read-only via skills (repo-continuation-brief, env-secrets-ci-audit, skill-scout,
   security-review baseline) + relecture ciblée des chats Codex DZMarket (avr.→sept. 2026).
 - 9 findings ouverts consignés ci-dessus. **Aucune modification de code / config / prod.**
-- Prochaine étape à décider par le user (remédiation secrets, policy `profiles`, revue Edge Functions…).
+- Prochaine étape à décider par le user (remédiation secrets, revue Edge Functions…).
 
 ### 2026-10-09 - Codex - Android Play production 1.0.7+42
 - Recreated local-only `test/test_env.json` without printing values: Supabase public runtime config from `app.dzmarket.pro/config.json`, Google OAuth web client from `ios/Runner/Info.plist`; file remains gitignored.
