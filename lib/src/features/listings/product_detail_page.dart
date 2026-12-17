@@ -431,7 +431,14 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
       );
     }
     if (product.vehicleModel?.isNotEmpty ?? false) {
-      tags.add(product.vehicleModel!);
+      tags.add(
+        L10n.tr(
+          context,
+          'listing.vehicle_model',
+          fallback: 'Modèle: {value}',
+          params: {'value': product.vehicleModel!},
+        ),
+      );
     }
     if (product.vehicleYear != null) {
       tags.add(
@@ -447,7 +454,11 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         L10n.tr(
           context,
           'listing.vehicle_mileage',
-          params: {'value': product.vehicleMileageKm.toString()},
+          params: {
+            'value': VehicleSpecs.formatThousands(
+              product.vehicleMileageKm.toString(),
+            ),
+          },
         ),
       );
     }

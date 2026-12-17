@@ -589,6 +589,7 @@
   "listing.favorite_login_required": "سجّل الدخول لإضافة المنتج إلى المفضلة.",
   "listing.seller_hint": "الرد عبر الدردشة",
   "listing.size": "المقاس: {value}",
+  "listing.vehicle_model": "الطراز: {value}",
   "listing.vehicle_year": "سنة الصنع: {value}",
   "listing.vehicle_mileage": "{value} كم",
   "listing.sort.newest": "الأحدث",

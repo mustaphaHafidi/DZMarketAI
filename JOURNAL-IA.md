@@ -9,7 +9,27 @@ journal des changements. Le détail opérationnel reste dans `docs/agent/`.
 
 ---
 
-## 2026-12-18 — Claude : correctifs annonce Véhicules + noms de wilayas (local, non poussé)
+## 2026-12-18 — Claude : 1.0.11+53 préparée (toutes plateformes), petits correctifs Véhicules
+
+- Version : build 53 (marketing 1.0.11 inchangé) dans `pubspec.yaml`, `codemagic.yaml`
+  (2 workflows) et `lib/src/app_version.dart`. Le build 52 n'a jamais été envoyé aux
+  stores (web seulement) ; Android et iOS passent donc directement de 51 à 53.
+- Fiche produit : libellé « Modèle » traduit (`listing.vehicle_model`, fr/ar),
+  kilométrage avec séparateur de milliers (`VehicleSpecs.formatThousands`, testé).
+- Récap d'annonce Véhicules : marque, carburant, boîte, carrosserie affichés, et
+  kilométrage formaté.
+- Base prod : catégorie racine « Véhicules » avec accent (migration
+  `20261218120000_fix_vehicles_category_accent.sql`, appliquée à la main, retour
+  arrière dans l'en-tête du fichier).
+- Contrôles : `flutter analyze` propre, `flutter test` 202 OK / 2 ignorés ; Samsung
+  (APK dev, base prod, arabe) : récap d'annonce voiture conforme, rien publié ; noms
+  de wilayas en arabe confirmés. Noms de communes : encore en latin (pas de jeu de
+  données arabe disponible).
+- Déploiements : voir l'entrée suivante (ajoutée après chaque plateforme).
+
+---
+
+## 2026-12-18 — Claude : correctifs annonce Véhicules + noms de wilayas
 
 - Annonce : choisir une catégorie Véhicules ne casse plus le formulaire (la liste
   d'étapes change de longueur, le `Stepper` est maintenant recréé). Test de

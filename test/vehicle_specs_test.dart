@@ -29,6 +29,23 @@ void main() {
     });
   });
 
+  group('VehicleSpecs.formatThousands', () {
+    test('groups digits by three with a no-break space', () {
+      expect(VehicleSpecs.formatThousands('0'), '0');
+      expect(VehicleSpecs.formatThousands('950'), '950');
+      expect(VehicleSpecs.formatThousands('1000'), '1 000');
+      expect(VehicleSpecs.formatThousands('85000'), '85 000');
+      expect(VehicleSpecs.formatThousands('123456'), '123 456');
+      expect(VehicleSpecs.formatThousands('1234567'), '1 234 567');
+    });
+
+    test('leaves empty or non numeric input untouched', () {
+      expect(VehicleSpecs.formatThousands(''), '');
+      expect(VehicleSpecs.formatThousands('  '), '');
+      expect(VehicleSpecs.formatThousands('12a4'), '12a4');
+    });
+  });
+
   group('VehicleSpecs code lists', () {
     test('fuels/transmissions/bodyTypes are non-empty with no duplicates', () {
       for (final list in [

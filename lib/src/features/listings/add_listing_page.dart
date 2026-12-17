@@ -2867,6 +2867,10 @@ class _AddListingPageState extends State<AddListingPage> {
                 ],
                 if (_isVehicleListing) ...[
                   _PreviewRow(
+                    label: L10n.tr(context, 'listing.add.brand_label_required'),
+                    value: _brandCtrl.text.trim(),
+                  ),
+                  _PreviewRow(
                     label: L10n.tr(context, 'listing.add.model_label'),
                     value: _vehicleModelCtrl.text.trim(),
                   ),
@@ -2878,7 +2882,31 @@ class _AddListingPageState extends State<AddListingPage> {
                   if (_vehicleMileageCtrl.text.trim().isNotEmpty)
                     _PreviewRow(
                       label: L10n.tr(context, 'listing.add.mileage_label'),
-                      value: _vehicleMileageCtrl.text.trim(),
+                      value: VehicleSpecs.formatThousands(
+                        _vehicleMileageCtrl.text,
+                      ),
+                    ),
+                  if (_vehicleFuel != null)
+                    _PreviewRow(
+                      label: L10n.tr(context, 'listing.add.fuel_label'),
+                      value: VehicleSpecs.fuelLabel(context, _vehicleFuel!),
+                    ),
+                  if (_vehicleTransmission != null)
+                    _PreviewRow(
+                      label: L10n.tr(context, 'listing.add.transmission_label'),
+                      value: VehicleSpecs.transmissionLabel(
+                        context,
+                        _vehicleTransmission!,
+                      ),
+                    ),
+                  if (_vehicleBodyType != null &&
+                      VehicleSpecs.supportsBodyType(_categorySlug))
+                    _PreviewRow(
+                      label: L10n.tr(context, 'listing.add.body_type_label'),
+                      value: VehicleSpecs.bodyTypeLabel(
+                        context,
+                        _vehicleBodyType!,
+                      ),
                     ),
                 ] else ...[
                   _PreviewRow(

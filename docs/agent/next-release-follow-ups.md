@@ -5,7 +5,14 @@ Mis a jour : 2026-12-17. Cette fiche ne contient que les constats utiles
 depuis les dernieres releases. Elle ne remplace ni les logs de production ni
 les tests de release.
 
-## 1.0.11+52 - preparee le 2026-12-17 ; web en ligne le 2026-12-17, Android/iOS pas encore publies
+## 1.0.11+53 - preparee le 2026-12-18 (inclut le contenu du 1.0.11+52, web seulement)
+
+- Le build 52 n'a jamais ete envoye a Play ni a App Store Connect : Android et iOS
+  passent de 51 a 53. Les points ci-dessous valent pour 53.
+- Communes : noms arabes toujours absents en base (affichage latin voulu en repli) ;
+  il faut un jeu de donnees fourni par le fondateur, ne rien inventer.
+
+### Ancien suivi 1.0.11+52 (preparee le 2026-12-17, web en ligne le 2026-12-17)
 
 - Photos : camera ou galerie (`lib/src/services/photo_picker.dart`), photos
   reduites par la plateforme avant l'envoi, progression sur le bouton Publier.

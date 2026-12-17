@@ -589,6 +589,7 @@
   "listing.favorite_login_required": "Connectez-vous pour ajouter aux favoris.",
   "listing.seller_hint": "Réponse via chat",
   "listing.size": "Taille: {value}",
+  "listing.vehicle_model": "Modèle: {value}",
   "listing.vehicle_year": "Année: {value}",
   "listing.vehicle_mileage": "{value} km",
   "listing.sort.newest": "Plus récentes",

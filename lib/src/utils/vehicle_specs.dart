@@ -42,6 +42,20 @@ class VehicleSpecs {
         categorySlug == 'vehicles-trucks';
   }
 
+  /// Groups the digits of [raw] by thousands with a no-break space
+  /// ("85000" -> "85 000"). Non-numeric input is returned unchanged so a
+  /// half-typed value never disappears from the listing preview.
+  static String formatThousands(String raw) {
+    final value = raw.trim();
+    if (!RegExp(r'^\d+$').hasMatch(value)) return value;
+    final buffer = StringBuffer();
+    for (var i = 0; i < value.length; i++) {
+      if (i > 0 && (value.length - i) % 3 == 0) buffer.write(' ');
+      buffer.write(value[i]);
+    }
+    return buffer.toString();
+  }
+
   static String fuelLabel(BuildContext context, String value) {
     return L10n.tr(context, 'vehicle.fuel.$value', fallback: value);
   }
