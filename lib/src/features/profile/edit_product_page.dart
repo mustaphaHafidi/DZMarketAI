@@ -1,8 +1,10 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:dzmarket/src/features/listings/condition_label.dart';
 import 'package:dzmarket/src/models/product.dart';
 import 'package:dzmarket/src/services/category_service.dart';
+import 'package:dzmarket/src/services/photo_picker.dart';
 import 'package:dzmarket/src/services/input_sanitizer.dart';
 import 'package:dzmarket/src/services/i18n.dart';
 import 'package:dzmarket/src/services/product_service.dart';
@@ -70,20 +72,10 @@ class _EditProductPageState extends State<EditProductPage> {
 
   bool get _isVehicleListing => VehicleSpecs.isVehicleCategory(_categorySlug);
 
-  String _conditionLabel(BuildContext context, String value) {
-    switch (value) {
-      case 'new':
-        return L10n.tr(context, 'condition.new');
-      case 'like new':
-        return L10n.tr(context, 'condition.like_new');
-      case 'good':
-        return L10n.tr(context, 'condition.good');
-      case 'fair':
-        return L10n.tr(context, 'condition.fair');
-      default:
-        return value;
-    }
-  }
+  bool _pickingImages = false;
+
+  String _conditionLabel(BuildContext context, String value) =>
+      conditionLabel(context, value);
 
   @override
   void initState() {
@@ -216,13 +208,23 @@ class _EditProductPageState extends State<EditProductPage> {
   }
 
   Future<void> _pickImages() async {
-    final result = await FilePicker.platform.pickFiles(
-      allowMultiple: true,
-      withData: true,
-      type: FileType.image,
-    );
-    if (result == null || result.files.isEmpty) return;
-    setState(() => _newImages.addAll(result.files));
+    if (_pickingImages) return;
+    _pickingImages = true;
+    try {
+      final picker = PhotoPicker.instance;
+      final source = await picker.chooseSource(context);
+      if (!mounted || source == null) return;
+      final files = await picker.pick(source);
+      if (!mounted || files.isEmpty) return;
+      setState(() => _newImages.addAll(files));
+    } on PhotoPickException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(L10n.tr(context, e.messageKey))));
+    } finally {
+      _pickingImages = false;
+    }
   }
 
   void _removeExistingImage(int index) {

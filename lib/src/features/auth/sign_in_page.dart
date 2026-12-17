@@ -106,18 +106,21 @@ class _SignInPageState extends State<SignInPage> {
         context.go('/');
       }
     } on FormatException catch (e) {
+      if (!mounted) return;
       final message = e.message;
       setState(() {
         _error = message;
         _canResendConfirmation = _isEmailNotConfirmed(message);
       });
     } on AuthException catch (e) {
+      if (!mounted) return;
       final message = e.message;
       setState(() {
         _error = message;
         _canResendConfirmation = _isEmailNotConfirmed(message);
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = _mapUiError(e);
       });

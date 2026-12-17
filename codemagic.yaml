@@ -15,8 +15,8 @@ workflows:
         bundle_identifier: com.dzmarket.app
       vars:
         APP_FLAVOR: prod
-        APP_BUILD_NAME: "1.0.10"
-        APP_BUILD_NUMBER: "51"
+        APP_BUILD_NAME: "1.0.11"
+        APP_BUILD_NUMBER: "52"
         ENABLE_ANALYTICS: "true"
         ENABLE_CRASHLYTICS: "true"
     scripts:
@@ -101,8 +101,8 @@ workflows:
       app_store_connect: dzmarket_appstore
     environment:
       vars:
-        APP_BUILD_NAME: "1.0.10"
-        APP_BUILD_NUMBER: "51"
+        APP_BUILD_NAME: "1.0.11"
+        APP_BUILD_NUMBER: "52"
     scripts:
       - name: Soumettre le build a la revue Apple
         script: |

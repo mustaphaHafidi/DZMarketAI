@@ -6,6 +6,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cached_network_image_platform_interface/cached_network_image_platform_interface.dart';
 import 'package:dzmarket/src/features/chat/chat_room_page.dart';
 import 'package:dzmarket/src/features/chat/order_chat_gate_page.dart';
+import 'package:dzmarket/src/features/listings/condition_label.dart';
 import 'package:dzmarket/src/models/offer.dart';
 import 'package:dzmarket/src/models/product.dart';
 import 'package:dzmarket/src/features/profile/public_profile_page.dart';
@@ -404,7 +405,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     final product = _product!;
     final isVehicle = VehicleSpecs.isVehicleCategory(product.categorySlug);
     if (product.condition?.isNotEmpty ?? false) {
-      tags.add(product.condition!);
+      tags.add(conditionLabel(context, product.condition!));
     }
     if (product.brand?.isNotEmpty ?? false) {
       tags.add(
@@ -531,7 +532,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     final isVehicle = VehicleSpecs.isVehicleCategory(product.categorySlug);
     final tags = <String>[];
     if (product.condition?.isNotEmpty ?? false) {
-      tags.add(product.condition!);
+      tags.add(conditionLabel(context, product.condition!));
     }
     if (product.locationWilaya?.isNotEmpty ?? false) {
       tags.add(

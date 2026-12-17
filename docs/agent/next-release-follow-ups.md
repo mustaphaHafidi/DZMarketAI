@@ -1,9 +1,19 @@
 # DZMarket - Suivi prochaine version
 
-Updated: 2026-12-09
-Mis a jour : 2026-12-08. Cette fiche ne contient que les constats utiles
+Updated: 2026-12-17
+Mis a jour : 2026-12-17. Cette fiche ne contient que les constats utiles
 depuis les dernieres releases. Elle ne remplace ni les logs de production ni
 les tests de release.
+
+## 1.0.11+52 - preparee le 2026-12-17, pas encore publiee
+
+- Photos : camera ou galerie (`lib/src/services/photo_picker.dart`), photos
+  reduites par la plateforme avant l'envoi, progression sur le bouton Publier.
+- Points 2, 6 et 12 ci-dessous corriges dans cette version.
+- A tester sur un vrai telephone avant production : camera Android et iPhone,
+  refus de l'autorisation camera, publication de 2 a 5 photos.
+- Limite connue : sur un telephone a court de memoire, Android peut fermer
+  l'app pendant la photo ; la photo et le formulaire sont alors perdus.
 
 ## Audit vehicules et parite - 2026-12-08
 
@@ -13,10 +23,7 @@ Build 51 publie le 2026-12-08 (commit `82896e8`) :
 | --- | --- |
 | Web | 1.0.10+51 en ligne (`version.json`) |
 | Android (Play) | versionCode 51, piste production, `completed` |
-| iOS (App Store) | 1.0.10 (51) `WAITING_FOR_REVIEW`, publication auto apres accord |
-
-Tant qu'Apple n'a pas approuve, l'App Store sert la 1.0.9 (sans vehicules).
-Si Apple refuse : lire le motif dans App Store Connect avant tout nouveau build.
+| iOS (App Store) | 1.0.10 (51) publiee le 2026-12-08 21:55 UTC (verifie le 2026-12-17) |
 
 Non verifie : parcours sur un telephone Android reel et creation / edition d'une
 annonce vehicule avec un compte connecte (aucun appareil ni compte de test).
@@ -32,8 +39,7 @@ Reste a faire (decisions fondateur) :
 
 1. Confidentialite : suite a planifier avec une mise a jour de l'app (detail
    donne au fondateur hors depot, le depot est public).
-2. Etat du produit affiche en anglais ("like new", "good", "fair") sur les cartes
-   et la fiche : `_conditionValueLabel` dans `listings_page.dart`.
+2. FAIT en 1.0.11 : etat du produit traduit partout (`condition_label.dart`).
 3. Vehicules : remplacer "Acheter maintenant" par un bouton de contact.
 4. Prix : afficher "Prix a discuter" pour un prix symbolique ; aide DA/centimes.
 5. Contraintes SQL sur prix, annee, kilometrage et numero de contact.
@@ -45,10 +51,9 @@ Pas d'urgence. Devient urgent si le "Null check" revient chez plusieurs
 utilisateurs, si des utilisateurs ne peuvent plus se connecter, ou si les 504
 se multiplient sur une meme journee.
 
-6. Connexion : "Null check" quand l'ecran est deja ferme. Tester `mounted`
-   avant `setState` dans les 3 `catch` de `_signIn()` (`sign_in_page.dart`),
-   ajouter un test, et ne pas faire echouer une connexion reussie si la
-   lecture du profil echoue passagerement (`auth_service.dart`, `signIn`).
+6. FAIT en 1.0.11 : `mounted` avant `setState` dans les 3 `catch` de
+   `_signIn()` (trace prod : `sign_in_page.dart:121`). Reste : ne pas faire
+   echouer une connexion reussie si la lecture du profil echoue (`signIn`).
 7. `profiles` n'a ni `lang` ni `preferences` : langue et preferences ne sont
    pas gardees cote serveur, et la creation d'un profil par l'app envoie ces
    champs. Quelques comptes sont sans profil. Migration soumise a l'accord du
@@ -62,8 +67,8 @@ se multiplient sur une meme journee.
 10. `job-runner` : environ 2 700 appels `post_order_event` par heure sans
     effet, et une requete `events` en 400 chaque minute (repli correct).
 11. Websocket temps reel : reponses 400, cause non examinee.
-12. Suivi des erreurs : enregistrer la version de l'app dans `app_errors` et
-    afficher l'heure locale dans l'ecran admin (aujourd'hui UTC).
+12. FAIT en 1.0.11 : `app_version` dans le contexte de `app_errors` (constante
+    `lib/src/app_version.dart`, alignee sur pubspec par un test) ; heure locale.
 
 ## Archives (deplaces tels quels, a lire seulement si la tache les concerne)
 

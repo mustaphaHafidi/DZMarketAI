@@ -1,3 +1,4 @@
+import 'package:dzmarket/src/app_version.dart';
 import 'package:dzmarket/src/services/rate_limiter.dart';
 import 'package:dzmarket/src/services/supabase_service.dart';
 import 'package:flutter/foundation.dart';
@@ -181,6 +182,7 @@ class AppErrorService {
           'fatal': effectiveFatal,
           if (isNetworkFailure(message)) 'kind': 'network',
           'platform': platform,
+          'app_version': kAppVersion,
         },
         'platform': platform,
       };

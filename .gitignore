@@ -93,3 +93,9 @@ Firebase/*_BASE64.txt
 /marketing/**/raw/
 /marketing/**/*.webm
 /marketing/**/*.mp4
+
+# Local-only material: signing keys, archives, agent scratch
+*.p8
+*.p12
+/Historique/
+/.codex-tmp/

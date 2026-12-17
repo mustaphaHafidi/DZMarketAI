@@ -9,6 +9,21 @@ journal des changements. Le détail opérationnel reste dans `docs/agent/`.
 
 ---
 
+## 2026-12-17 — Claude : 1.0.11+52 préparée (photos), nettoyage serveur
+
+- Photos : choix « Prendre une photo / Choisir dans mes photos » (`image_picker`,
+  `PhotoPicker`) sur l'annonce, sa modification et l'avatar ; photos réduites par
+  le téléphone ou le navigateur (1280 px) ; compression restante hors du fil
+  d'affichage ; bouton Publier affiche « Photos n/N ».
+- Corrigés : double ouverture du sélecteur (modification d'annonce, avatar),
+  `setState` après fermeture de la connexion, état du produit en anglais, heure
+  locale dans l'écran admin des erreurs, version de l'app dans `app_errors`.
+- Tests : `flutter analyze` 0 ; `flutter test` 199 OK / 2 ignorés. Pas encore
+  publiée (web, Play, App Store en attente d'accord fondateur).
+- `dzm-app-01` : 11 lectures `docker logs` orphelines arrêtées (CPU de dockerd
+  174 % → 1 %), cache apt vidé, journal système > 30 jours purgé. 13 conteneurs
+  actifs, `www`/`app`/`api` identiques avant et après.
+
 ## 2026-12-08 — Claude : audit des erreurs de l'app (lecture seule)
 
 - `app_errors` : 39 lignes depuis le 08/11, surtout réseau. Rien corrigé ni déployé.

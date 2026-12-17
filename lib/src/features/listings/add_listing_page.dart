@@ -10,8 +10,10 @@ import 'package:dzmarket/src/services/product_service.dart';
 import 'package:dzmarket/src/services/shipping_service.dart';
 import 'package:dzmarket/src/services/storage_service.dart';
 import 'package:dzmarket/src/services/moderation_service.dart';
+import 'package:dzmarket/src/services/photo_picker.dart';
 import 'package:dzmarket/src/services/supabase_service.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:dzmarket/src/features/listings/condition_label.dart';
 import 'package:dzmarket/src/utils/large_volume_listing_utils.dart';
 import 'package:dzmarket/src/utils/declared_value_sync.dart';
 import 'package:dzmarket/src/utils/vehicle_specs.dart';
@@ -73,6 +75,7 @@ class _AddListingPageState extends State<AddListingPage> {
   CourierParcelRules _parcelRules = CourierParcelRules.generic;
   int _step = 0;
   bool _saving = false;
+  String? _publishProgress;
   String? _error;
   bool _loadingCategories = false;
   bool _loadingLocations = false;
@@ -98,20 +101,8 @@ class _AddListingPageState extends State<AddListingPage> {
 
   final _conditions = const ['new', 'like new', 'good', 'fair'];
 
-  String _conditionLabel(BuildContext context, String value) {
-    switch (value) {
-      case 'new':
-        return L10n.tr(context, 'condition.new');
-      case 'like new':
-        return L10n.tr(context, 'condition.like_new');
-      case 'good':
-        return L10n.tr(context, 'condition.good');
-      case 'fair':
-        return L10n.tr(context, 'condition.fair');
-      default:
-        return value;
-    }
-  }
+  String _conditionLabel(BuildContext context, String value) =>
+      conditionLabel(context, value);
 
   @override
   void initState() {
@@ -721,14 +712,13 @@ class _AddListingPageState extends State<AddListingPage> {
       _pickingImages = true;
     });
     try {
-      final result = await FilePicker.platform.pickFiles(
-        allowMultiple: true,
-        withData: true,
-        type: FileType.image,
-      );
-      if (!mounted || result == null || result.files.isEmpty) return;
-      final supported = result.files.where(_isSupportedImageFile).toList();
-      final unsupportedCount = result.files.length - supported.length;
+      final picker = PhotoPicker.instance;
+      final source = await picker.chooseSource(context);
+      if (!mounted || source == null) return;
+      final files = await picker.pick(source, limit: remainingSlots);
+      if (!mounted || files.isEmpty) return;
+      final supported = files.where(_isSupportedImageFile).toList();
+      final unsupportedCount = files.length - supported.length;
       if (supported.isEmpty) {
         _setError(L10n.tr(context, 'listing.add.error_unsupported_image'));
         return;
@@ -749,6 +739,8 @@ class _AddListingPageState extends State<AddListingPage> {
           ),
         );
       }
+    } on PhotoPickException catch (e) {
+      if (mounted) _setError(L10n.tr(context, e.messageKey));
     } finally {
       if (mounted) setState(() => _pickingImages = false);
     }
@@ -1383,7 +1375,18 @@ class _AddListingPageState extends State<AddListingPage> {
       uploaded = await StorageService().uploadImages(
         files: bytes,
         fileNames: names,
+        onProgress: (current, total) {
+          if (!mounted) return;
+          setState(() {
+            _publishProgress = L10n.tr(
+              context,
+              'listing.add.uploading_photos',
+              params: {'current': '$current', 'total': '$total'},
+            );
+          });
+        },
       );
+      if (mounted) setState(() => _publishProgress = null);
       final moderation = await ModerationService().moderateListing(
         title: title,
         description: description,
@@ -1505,7 +1508,12 @@ class _AddListingPageState extends State<AddListingPage> {
     } catch (e) {
       _setError(_publishFailureMessage(e), showSnack: true);
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _publishProgress = null;
+        });
+      }
     }
   }
 
@@ -1767,10 +1775,21 @@ class _AddListingPageState extends State<AddListingPage> {
                   FilledButton(
                     onPressed: _saving ? null : _publish,
                     child: _saving
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              ),
+                              if (_publishProgress != null) ...[
+                                const SizedBox(width: 8),
+                                Text(_publishProgress!),
+                              ],
+                            ],
                           )
                         : Text(L10n.tr(context, 'listing.add.publish')),
                   ),

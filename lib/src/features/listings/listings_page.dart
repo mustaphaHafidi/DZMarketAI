@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cached_network_image_platform_interface/cached_network_image_platform_interface.dart';
 import 'package:dzmarket/src/features/listings/add_listing_page.dart';
+import 'package:dzmarket/src/features/listings/condition_label.dart';
 import 'package:dzmarket/src/features/listings/interest_ranking.dart';
 import 'package:dzmarket/src/models/product.dart';
 import 'package:dzmarket/src/services/app_error_service.dart';
@@ -933,22 +934,8 @@ class _ListingsPageState extends State<ListingsPage> {
     );
   }
 
-  String _conditionLabel(BuildContext context, String value) {
-    switch (value) {
-      case 'any':
-        return L10n.tr(context, 'condition.any');
-      case 'new':
-        return L10n.tr(context, 'condition.new');
-      case 'like new':
-        return L10n.tr(context, 'condition.like_new');
-      case 'good':
-        return L10n.tr(context, 'condition.good');
-      case 'fair':
-        return L10n.tr(context, 'condition.fair');
-      default:
-        return value;
-    }
-  }
+  String _conditionLabel(BuildContext context, String value) =>
+      conditionLabel(context, value);
 
   bool _isVehicleCategorySelected() {
     return VehicleSpecs.isVehicleCategory(_selectedCategorySlug);
@@ -2830,18 +2817,8 @@ class _ProductCardState extends State<_ProductCard> {
     );
   }
 
-  String _conditionValueLabel(BuildContext context, String value) {
-    switch (value) {
-      case 'new':
-        return L10n.tr(context, 'condition.new');
-      case 'used':
-        return L10n.tr(context, 'condition.used');
-      case 'like_new':
-        return L10n.tr(context, 'condition.like_new');
-      default:
-        return value;
-    }
-  }
+  String _conditionValueLabel(BuildContext context, String value) =>
+      conditionLabel(context, value);
 }
 
 class _CardFavoriteButton extends StatelessWidget {

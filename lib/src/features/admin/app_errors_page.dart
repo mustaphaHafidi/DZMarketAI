@@ -109,8 +109,8 @@ class _AppErrorsPageState extends State<AppErrorsPage> {
 
   DateTime? _parseDate(dynamic raw) {
     if (raw == null) return null;
-    if (raw is DateTime) return raw;
-    return DateTime.tryParse(raw.toString());
+    if (raw is DateTime) return raw.toLocal();
+    return DateTime.tryParse(raw.toString())?.toLocal();
   }
 
   void _showDetails(BuildContext context, Map<String, dynamic> row) {

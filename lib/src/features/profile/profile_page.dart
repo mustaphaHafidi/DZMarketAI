@@ -7,6 +7,7 @@ import 'package:dzmarket/src/services/auth_service.dart';
 import 'package:dzmarket/src/services/connectivity_service.dart';
 import 'package:dzmarket/src/services/input_sanitizer.dart';
 import 'package:dzmarket/src/services/i18n.dart';
+import 'package:dzmarket/src/services/photo_picker.dart';
 import 'package:dzmarket/src/services/locale_service.dart';
 import 'package:dzmarket/src/services/location_data_service.dart';
 import 'package:dzmarket/src/services/location_service.dart';
@@ -43,6 +44,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   bool _loading = true;
   bool _saving = false;
+  bool _pickingAvatar = false;
   bool _isSeller = false;
   bool _isPublic = true;
   String? _lang = 'fr';
@@ -679,12 +681,25 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _pickAvatar() async {
-    final result = await FilePicker.platform.pickFiles(
-      withData: true,
-      type: FileType.image,
-    );
-    final file = result?.files.first;
-    if (file?.bytes == null) return;
+    if (_pickingAvatar || _saving) return;
+    _pickingAvatar = true;
+    PlatformFile? file;
+    try {
+      final picker = PhotoPicker.instance;
+      final source = await picker.chooseSource(context);
+      if (!mounted || source == null) return;
+      final files = await picker.pick(source, limit: 1);
+      file = files.isEmpty ? null : files.first;
+    } on PhotoPickException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(L10n.tr(context, e.messageKey))));
+      return;
+    } finally {
+      _pickingAvatar = false;
+    }
+    if (!mounted || file?.bytes == null) return;
     final previousAvatar = InputSanitizer.safeUrl(_avatarUrl);
     setState(() => _saving = true);
     try {

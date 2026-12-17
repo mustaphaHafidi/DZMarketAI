@@ -23,6 +23,9 @@ Read this for production checks, Supabase self-hosting, Hetzner, web deploy, and
 
 - Use the configured DZMarket Hetzner SSH key and host from the local operator notes.
 - Check container health before changes.
+- Wrap every `docker logs` in `timeout 60`. On 2026-12-17, 11 orphaned readers
+  from old agent sessions kept dockerd at ~170 % CPU (1 % once stopped).
+  Before ending log work: `pgrep -fa '^docker logs'` must print nothing.
 - Check `https://app.dzmarket.pro` and `https://api.dzmarket.pro` headers before and after deploy.
 
 ## Database Backups

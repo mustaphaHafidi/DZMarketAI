@@ -2,48 +2,24 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dzmarket/src/features/listings/add_listing_page.dart';
+import 'package:dzmarket/src/services/photo_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _FakeFilePicker extends FilePicker {
-  _FakeFilePicker(this._files);
+class _FakePhotoPicker extends PhotoPicker {
+  _FakePhotoPicker(this._files);
 
   final List<PlatformFile> _files;
 
   @override
-  Future<FilePickerResult?> pickFiles({
-    String? dialogTitle,
-    String? initialDirectory,
-    FileType type = FileType.any,
-    List<String>? allowedExtensions,
-    Function(FilePickerStatus)? onFileLoading,
-    bool allowCompression = false,
-    int compressionQuality = 0,
-    bool allowMultiple = false,
-    bool withData = false,
-    bool withReadStream = false,
-    bool lockParentWindow = false,
-    bool readSequential = false,
-  }) async {
-    return FilePickerResult(_files);
-  }
+  Future<PhotoSource?> chooseSource(BuildContext context) async =>
+      PhotoSource.gallery;
 
   @override
-  Future<bool?> clearTemporaryFiles() async => true;
-
-  @override
-  Future<String?> saveFile({
-    String? dialogTitle,
-    String? fileName,
-    String? initialDirectory,
-    FileType type = FileType.any,
-    List<String>? allowedExtensions,
-    Uint8List? bytes,
-    bool lockParentWindow = false,
-  }) async =>
-      null;
+  Future<List<PlatformFile>> pick(PhotoSource source, {int? limit}) async =>
+      _files;
 }
 
 String _cachePayload(List<Map<String, String>> items) {
@@ -87,7 +63,7 @@ void main() {
       0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
       0x42, 0x60, 0x82,
     ]);
-    FilePicker.platform = _FakeFilePicker([
+    PhotoPicker.instance = _FakePhotoPicker([
       PlatformFile(
         name: 'test.png',
         size: bytes.length,
