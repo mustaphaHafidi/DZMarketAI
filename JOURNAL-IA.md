@@ -9,6 +9,21 @@ journal des changements. Le détail opérationnel reste dans `docs/agent/`.
 
 ---
 
+## 2026-12-17 — Claude : correctifs 1.0.12 (local, non poussé)
+
+- Clé `auth.google_cta` ajoutée (fr/ar JSON + `i18n.dart`) : le bouton Google ne
+  retombe plus sur le français en arabe. Garde-fou : clé ajoutée à
+  `i18n_runtime_sanity_test.dart`.
+- `AppLogger.warn` affiche le message et l'erreur en debug seulement.
+- Push dev : `FIS_AUTH_ERROR` = configuration Firebase du flavor `dev`, pas du code.
+  Prod non concernée.
+- Noms wilaya/commune en latin en arabe : cause = données `name_ar` en base, pas
+  l'app (repli sur le français voulu). Correction = migration de données, en attente.
+- Contrôles : `flutter analyze` propre, `flutter test` 199 OK ; Samsung (APK dev) :
+  navigation, filtres, fiche produit, chat, profil, stepper d'annonce : OK, 0 crash.
+
+---
+
 ## 2026-12-17 — Claude : web 1.0.11+52 déployée sur dzmarket.pro
 
 - Accord fondateur (web seulement). Archive `build\web` vérifiée, extraite à côté,

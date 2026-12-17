@@ -83,6 +83,7 @@
   "auth.error_too_many_requests": "Trop de tentatives. Réessayez dans quelques minutes.",
   "auth.forgot_password": "Mot de passe oublié ?",
   "auth.full_name": "Nom complet",
+  "auth.google_cta": "Continuer avec Google",
   "auth.google_unavailable": "Connexion Google indisponible pour le moment. Utilisez votre email.",
   "auth.password": "Mot de passe",
   "auth.phone_helper": "Utilisé pour les notifications plus tard",

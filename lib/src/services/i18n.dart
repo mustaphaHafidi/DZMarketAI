@@ -93,6 +93,7 @@ class L10n {
     'auth.error_invalid_credentials': 'Email ou mot de passe incorrect.',
     'auth.error_invalid_email': 'Email invalide.',
     'auth.error_login_failed': 'Connexion impossible. Réessayez.',
+    'auth.google_cta': 'Continuer avec Google',
     'auth.google_unavailable':
         'Connexion Google indisponible pour le moment. Utilisez votre email.',
     'auth.error_password_required': 'Veuillez saisir votre mot de passe.',
@@ -1193,6 +1194,7 @@ class L10n {
         'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
     'auth.error_invalid_email': 'البريد الإلكتروني غير صالح.',
     'auth.error_login_failed': 'تعذر تسجيل الدخول. حاول مرة أخرى.',
+    'auth.google_cta': 'المتابعة عبر Google',
     'auth.google_unavailable':
         'تسجيل الدخول عبر Google غير متاح مؤقتًا. استخدم بريدك الإلكتروني.',
     'auth.error_password_required': 'يرجى إدخال كلمة المرور.',

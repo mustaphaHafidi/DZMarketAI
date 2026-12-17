@@ -83,6 +83,7 @@
   "auth.error_too_many_requests": "محاولات كثيرة. أعد المحاولة بعد قليل.",
   "auth.forgot_password": "نسيت كلمة المرور؟",
   "auth.full_name": "الاسم الكامل",
+  "auth.google_cta": "المتابعة عبر Google",
   "auth.google_unavailable": "تسجيل الدخول عبر Google غير متاح مؤقتًا. استخدم بريدك الإلكتروني.",
   "auth.password": "كلمة المرور",
   "auth.phone_helper": "يُستخدم للإشعارات لاحقًا",

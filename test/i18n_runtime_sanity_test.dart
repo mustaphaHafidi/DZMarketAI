@@ -56,6 +56,7 @@ void main() {
     'auth.sign_in.cta',
     'auth.sign_up.cta',
     'auth.forgot_password',
+    'auth.google_cta',
     'auth.reset_password.title',
     'auth.reset_password.send',
     'listing.sell',

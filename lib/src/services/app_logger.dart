@@ -15,7 +15,7 @@ class AppLogger {
 
   static void warn(String message, {Object? error, StackTrace? stackTrace}) {
     if (kDebugMode) {
-      debugPrint('WARN: $message');
+      debugPrint('WARN: $message${error == null ? '' : ' | $error'}');
     }
     if (!kIsWeb) {
       developer.log(
