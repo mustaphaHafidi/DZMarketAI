@@ -9,6 +9,25 @@ journal des changements. Le détail opérationnel reste dans `docs/agent/`.
 
 ---
 
+## 2026-12-18 — Claude : correctifs annonce Véhicules + noms de wilayas (local, non poussé)
+
+- Annonce : choisir une catégorie Véhicules ne casse plus le formulaire (la liste
+  d'étapes change de longueur, le `Stepper` est maintenant recréé). Test de
+  non-régression ajouté : `test/add_listing_vehicle_category_test.dart`.
+- Véhicules : marque et modèle exigés, message d'erreur et libellé « marque » alignés
+  (création et modification d'annonce, fr/ar).
+- Sélecteurs avec recherche (catégorie, wilaya/commune ×2, aide catégorie) : la
+  feuille reste au-dessus du clavier.
+- Base prod : `name_ar` des 58 wilayas corrigés (migration
+  `20261217120000_fix_wilayas_name_ar.sql`, appliquée à la main). Sauvegarde serveur :
+  `/root/dzm-backups/wilayas-name_ar-20261217.sql` (à conserver).
+- Contrôles : `flutter analyze` propre, `flutter test` 200 OK ; Samsung (APK dev,
+  base prod) : annonce voiture créée puis supprimée, noms de wilayas en arabe,
+  sélecteurs au-dessus du clavier ; web app.dzmarket.pro : 0 erreur console.
+- iOS : non testé. Web : correctifs ci-dessus pas encore déployés.
+
+---
+
 ## 2026-12-17 — Claude : correctifs 1.0.12 (local, non poussé)
 
 - Clé `auth.google_cta` ajoutée (fr/ar JSON + `i18n.dart`) : le bouton Google ne

@@ -260,6 +260,10 @@ class _AddListingPageState extends State<AddListingPage> {
       showDragHandle: true,
       builder: (sheetContext) {
         return SafeArea(
+          // Garde la feuille (recherche + resultats) au-dessus du clavier.
+          minimum: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+          ),
           child: StatefulBuilder(
             builder: (sheetContext, setSheetState) {
               final query = searchCtrl.text.trim().toLowerCase();
@@ -514,6 +518,10 @@ class _AddListingPageState extends State<AddListingPage> {
       isScrollControlled: true,
       builder: (sheetContext) {
         return SafeArea(
+          // Garde la feuille (recherche + resultats) au-dessus du clavier.
+          minimum: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+          ),
           child: StatefulBuilder(
             builder: (sheetContext, setState) {
               final query = searchCtrl.text.trim().toLowerCase();
@@ -1745,6 +1753,9 @@ class _AddListingPageState extends State<AddListingPage> {
     return Scaffold(
       appBar: AppBar(title: Text(L10n.tr(context, 'listing.add.title'))),
       body: Stepper(
+        // Le nombre d'étapes change pour une annonce véhicule (sans livraison
+        // ni expédition) : Stepper exige une longueur constante par State.
+        key: ValueKey<bool>(_isVehicleListing),
         currentStep: _step,
         onStepContinue: _step == lastStep
             ? null
@@ -2193,7 +2204,12 @@ class _AddListingPageState extends State<AddListingPage> {
                 TextField(
                   controller: _brandCtrl,
                   decoration: InputDecoration(
-                    labelText: L10n.tr(context, 'listing.add.brand_label'),
+                    labelText: L10n.tr(
+                      context,
+                      _isVehicleListing
+                          ? 'listing.add.brand_label_required'
+                          : 'listing.add.brand_label',
+                    ),
                   ),
                 ),
                 if (!_isVehicleListing) ...[

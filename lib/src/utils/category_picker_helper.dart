@@ -158,6 +158,10 @@ class CategoryPickerHelper {
       showDragHandle: true,
       builder: (sheetContext) {
         return SafeArea(
+          // Garde la feuille (recherche + resultats) au-dessus du clavier.
+          minimum: EdgeInsets.only(
+            bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+          ),
           child: StatefulBuilder(
             builder: (sheetContext, setSheetState) {
               final query = searchCtrl.text.trim().toLowerCase();

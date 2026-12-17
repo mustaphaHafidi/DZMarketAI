@@ -801,7 +801,12 @@ class _EditProductPageState extends State<EditProductPage> {
             TextField(
               controller: _brandCtrl,
               decoration: InputDecoration(
-                labelText: L10n.tr(context, 'listing.add.brand_label'),
+                labelText: L10n.tr(
+                  context,
+                  isVehicle
+                      ? 'listing.add.brand_label_required'
+                      : 'listing.add.brand_label',
+                ),
               ),
             ),
             if (!isVehicle) ...[
