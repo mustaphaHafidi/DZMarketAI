@@ -9,6 +9,19 @@ journal des changements. Le détail opérationnel reste dans `docs/agent/`.
 
 ---
 
+## 2026-12-17 — Claude : web 1.0.11+52 déployée sur dzmarket.pro
+
+- Accord fondateur (web seulement). Archive `build\web` vérifiée, extraite à côté,
+  `config.json` de prod copié, échange atomique de `/var/www/dzmarket-web`.
+- Contrôles : `version.json` 1.0.11/52 ; www, app, robots, sitemap, favicon,
+  `auth-email/*`, polices : 200 ; 0 erreur console et 0 requête en échec
+  (Chromium, bureau + mobile) ; 13 conteneurs, api 401 sans clé (normal).
+- Retour arrière : `/var/www/dzmarket-web.rollback.20261217-194343` (1.0.10+51),
+  seul conservé ; l'ancien (08/12) supprimé après vérification. Archives
+  `/tmp` et `dzmarket-web-releases` vides. Disque 81 % (inchangé : déjà propre).
+- Non fait : connexion réelle + test du sélecteur photo dans le navigateur (compte
+  requis). Android, iOS, push GitHub : toujours en attente d'accord.
+
 ## 2026-12-17 — Claude : 1.0.11+52 préparée (photos), nettoyage serveur
 
 - Photos : choix « Prendre une photo / Choisir dans mes photos » (`image_picker`,

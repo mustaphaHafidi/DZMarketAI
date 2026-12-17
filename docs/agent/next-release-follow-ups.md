@@ -5,7 +5,7 @@ Mis a jour : 2026-12-17. Cette fiche ne contient que les constats utiles
 depuis les dernieres releases. Elle ne remplace ni les logs de production ni
 les tests de release.
 
-## 1.0.11+52 - preparee le 2026-12-17, pas encore publiee
+## 1.0.11+52 - preparee le 2026-12-17 ; web en ligne le 2026-12-17, Android/iOS pas encore publies
 
 - Photos : camera ou galerie (`lib/src/services/photo_picker.dart`), photos
   reduites par la plateforme avant l'envoi, progression sur le bouton Publier.
