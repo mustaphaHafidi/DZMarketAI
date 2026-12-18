@@ -25,7 +25,16 @@ journal des changements. Le détail opérationnel reste dans `docs/agent/`.
   (APK dev, base prod, arabe) : récap d'annonce voiture conforme, rien publié ; noms
   de wilayas en arabe confirmés. Noms de communes : encore en latin (pas de jeu de
   données arabe disponible).
-- Déploiements : voir l'entrée suivante (ajoutée après chaque plateforme).
+- Déploiements 1.0.11+53 (2026-12-18) :
+  - Web : en ligne sur app.dzmarket.pro (`version.json` 1.0.11 / 53), échange atomique,
+    config de prod conservée, URLs principales en 200, 0 erreur console. Retour
+    arrière : `/var/www/dzmarket-web.rollback.20261218-005626` (1.0.11+52, seul
+    rollback gardé ; celui de 1.0.10+51 a été retiré).
+  - Android : AAB versionCode 53 envoyé sur la piste production ; Play indique
+    `production 1.0.11 (53) completed`. L'approbation/diffusion côté Google n'est pas
+    vérifiée ici. Le versionCode 52 n'a jamais été envoyé à Play.
+  - iOS : build Codemagic `ios-testflight` déclenché depuis `main` (numéro 53) ; état
+    suivi dans l'entrée suivante.
 
 ---
 
