@@ -2,4 +2,4 @@
 ///
 /// Must equal `version:` in pubspec.yaml; test/app_version_test.dart fails
 /// when a release bump forgets this file.
-const String kAppVersion = '1.0.11+53';
+const String kAppVersion = '1.0.11+54';

@@ -147,8 +147,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
     String key, {
     Map<String, String>? params,
     String? fallback,
+    BuildContext? ctx,
   }) {
-    final locale = Localizations.localeOf(context).languageCode;
+    final locale = Localizations.localeOf(ctx ?? context).languageCode;
     final byLocale =
         _notificationFallbacks[locale] ?? _notificationFallbacks['fr']!;
     final text =
@@ -156,22 +157,46 @@ class _NotificationsPageState extends State<NotificationsPage> {
     return _applyParams(text, params);
   }
 
-  String _tr(String key, {Map<String, String>? params, String? fallback}) {
-    final raw = L10n.tr(context, key, params: params, fallback: fallback);
-    final locale = Localizations.localeOf(context).languageCode;
+  /// [ctx] : contexte du widget qui construit le texte. Le panneau des
+  /// préférences doit passer le sien : il peut se reconstruire après la
+  /// disparition de la page (contexte de la page alors invalide).
+  String _tr(
+    String key, {
+    Map<String, String>? params,
+    String? fallback,
+    BuildContext? ctx,
+  }) {
+    final c = ctx ?? context;
+    final raw = L10n.tr(c, key, params: params, fallback: fallback);
+    final locale = Localizations.localeOf(c).languageCode;
     if (raw == key) {
-      return _fallbackTranslation(key, params: params, fallback: fallback);
+      return _fallbackTranslation(
+        key,
+        params: params,
+        fallback: fallback,
+        ctx: c,
+      );
     }
     // If Arabic is selected but we still got the French fallback string,
     // force the local Arabic fallback to avoid mixed-language UI.
     if (locale == 'ar') {
       final frText = _notificationFallbacks['fr']?[key];
       if (frText != null && raw == frText) {
-        return _fallbackTranslation(key, params: params, fallback: fallback);
+        return _fallbackTranslation(
+          key,
+          params: params,
+          fallback: fallback,
+          ctx: c,
+        );
       }
     }
     if (!_looksCorrupt(raw)) return raw;
-    return _fallbackTranslation(key, params: params, fallback: fallback);
+    return _fallbackTranslation(
+      key,
+      params: params,
+      fallback: fallback,
+      ctx: c,
+    );
   }
 
   @override
@@ -227,8 +252,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
               final prefs =
                   snap.data ?? const NotificationPreferences(userId: '');
               final statusText = prefs.isMutedNow
-                  ? _tr('notifications.muted_now')
-                  : _tr('notifications.active_now');
+                  ? _tr('notifications.muted_now', ctx: context)
+                  : _tr('notifications.active_now', ctx: context);
               return Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                 child: Column(
@@ -241,7 +266,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
-                            _tr('notifications.preferences_title'),
+                            _tr(
+                              'notifications.preferences_title',
+                              ctx: context,
+                            ),
                             style: Theme.of(context).textTheme.titleMedium,
                           ),
                         ),
@@ -255,28 +283,34 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     const SizedBox(height: 12),
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
-                      title: Text(_tr('notifications.pref_chat')),
+                      title: Text(_tr('notifications.pref_chat', ctx: context)),
                       value: prefs.enableChat,
                       onChanged: (v) =>
                           _updatePrefs(prefs.copyWith(enableChat: v)),
                     ),
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
-                      title: Text(_tr('notifications.pref_offer')),
+                      title: Text(
+                        _tr('notifications.pref_offer', ctx: context),
+                      ),
                       value: prefs.enableOffer,
                       onChanged: (v) =>
                           _updatePrefs(prefs.copyWith(enableOffer: v)),
                     ),
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
-                      title: Text(_tr('notifications.pref_order')),
+                      title: Text(
+                        _tr('notifications.pref_order', ctx: context),
+                      ),
                       value: prefs.enableOrder,
                       onChanged: (v) =>
                           _updatePrefs(prefs.copyWith(enableOrder: v)),
                     ),
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
-                      title: Text(_tr('notifications.pref_system')),
+                      title: Text(
+                        _tr('notifications.pref_system', ctx: context),
+                      ),
                       value: prefs.enableSystem,
                       onChanged: (v) =>
                           _updatePrefs(prefs.copyWith(enableSystem: v)),
@@ -290,12 +324,16 @@ class _NotificationsPageState extends State<NotificationsPage> {
                           onPressed: () =>
                               _service.muteFor(const Duration(hours: 8)),
                           icon: const Icon(Icons.bedtime_outlined),
-                          label: Text(_tr('notifications.mute_8h')),
+                          label: Text(
+                            _tr('notifications.mute_8h', ctx: context),
+                          ),
                         ),
                         if (prefs.isMutedNow)
                           TextButton(
                             onPressed: _service.clearMute,
-                            child: Text(_tr('notifications.unmute_now')),
+                            child: Text(
+                              _tr('notifications.unmute_now', ctx: context),
+                            ),
                           ),
                       ],
                     ),
@@ -479,11 +517,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
         'status': statusText,
         'snippet': snippet,
       });
-    final result = _tr(
-      n.bodyI18n,
-      fallback: n.bodyI18n,
-      params: params,
-    );
+    final result = _tr(n.bodyI18n, fallback: n.bodyI18n, params: params);
     if (result == n.bodyI18n && snippet.isNotEmpty) {
       return snippet;
     }
