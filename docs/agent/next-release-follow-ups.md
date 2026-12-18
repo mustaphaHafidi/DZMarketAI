@@ -8,8 +8,8 @@ les tests de release.
 ## 1.0.11+53 - preparee le 2026-12-18 (inclut le contenu du 1.0.11+52, web seulement)
 
 - Etat des plateformes le 2026-12-18 : web en ligne (53) ; Play production versionCode 53
-  (statut `completed`, diffusion Google non verifiee) ; iOS : build Codemagic lance
-  depuis `main`, a confirmer dans TestFlight.
+  (statut `completed`, diffusion Google non verifiee) ; iOS : build Codemagic termine
+  et distribution App Store Connect « finished » ; traitement TestFlight a confirmer.
 
 - Le build 52 n'a jamais ete envoye a Play ni a App Store Connect : Android et iOS
   passent de 51 a 53. Les points ci-dessous valent pour 53.

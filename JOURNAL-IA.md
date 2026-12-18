@@ -33,8 +33,10 @@ journal des changements. Le détail opérationnel reste dans `docs/agent/`.
   - Android : AAB versionCode 53 envoyé sur la piste production ; Play indique
     `production 1.0.11 (53) completed`. L'approbation/diffusion côté Google n'est pas
     vérifiée ici. Le versionCode 52 n'a jamais été envoyé à Play.
-  - iOS : build Codemagic `ios-testflight` déclenché depuis `main` (numéro 53) ; état
-    suivi dans l'entrée suivante.
+  - iOS : build Codemagic `ios-testflight` lancé depuis `main` (commit a4e04f3, numéro
+    de build 53 dans `codemagic.yaml`) : toutes les étapes en succès, IPA 1.0.11 produite,
+    distribution App Store Connect « finished ». Le traitement TestFlight et l'envoi en
+    revue App Store n'ont pas été vérifiés ici.
 
 ---
 
