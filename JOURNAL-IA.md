@@ -9,6 +9,41 @@ journal des changements. Le détail opérationnel reste dans `docs/agent/`.
 
 ---
 
+## 2026-12-18 — Claude : web 1.0.11+54, panneau des préférences de notifications corrigé
+
+- Cause (`app_errors` 5398, web 1.0.11+53, « Null check operator used on a null
+  value ») : le panneau des préférences de `notifications_page.dart` traduisait
+  ses textes avec le contexte de la page ; reconstruit après la disparition de la
+  page, il plantait. Défaut ancien (code inchangé depuis avril), pas une régression.
+- Correctif : `_tr()` accepte le contexte de l'appelant ; le panneau passe le sien.
+  Test de non-régression dans `test/notifications_page_test.dart` (échouait avant).
+- Contrôles : `flutter analyze` propre, `flutter test` 203 OK / 2 ignorés,
+  `verify_web_artifact.ps1` OK.
+- Web seul (Android/iOS restent en 53) : échange atomique, `config.json` de prod
+  conservé, `version.json` 1.0.11/54, bundle en ligne identique au build local,
+  www/app/api et `auth-email/*` en 200, 0 erreur console. Retour arrière :
+  `/var/www/dzmarket-web.rollback.20261218-221655` (1.0.11+53, seul gardé ; celui de
+  la 52 supprimé). Build cache Docker vide, cache apt vidé, 13 conteneurs, disque 81 %.
+- Non vérifié : le panneau rejoué dans le navigateur avec un vrai compte.
+
+## 2026-12-18 — Claude : mail de confirmation d'inscription FR/AR rebranché (serveur)
+
+- Constat : sur `dzm-app-01`, la pile Supabase n'avait que les variables du mail de
+  récupération ; celles de la confirmation manquaient (le compose actif est modifié
+  par rapport à git, depuis le 2026-08-10). Les inscriptions recevaient donc le mail
+  anglais par défaut, et les clients répondaient « Yes » à l'adresse no-reply.
+- Fait : ajout de `GOTRUE_MAILER_TEMPLATES_CONFIRMATION` et `GOTRUE_MAILER_SUBJECTS_CONFIRMATION`
+  dans `/opt/supabase/docker/docker-compose.yml`, et de `MAILER_TEMPLATES_CONFIRMATION` /
+  `MAILER_SUBJECTS_CONFIRMATION` dans `.env` (modèle : `app.dzmarket.pro/auth-email/confirmation.html`).
+  Seul le conteneur `supabase-auth` a été recréé ; les 12 autres n'ont pas bougé.
+- Preuve : config valide, auth « healthy », app/www/api = 200, 2 inscriptions réelles
+  (sans langue, puis `lang=ar`) = HTTP 200 sans erreur de modèle, comptes de test supprimés
+  (0 reste en base). Contenu du mail reçu : non vérifié (boîte non consultable).
+- Retour arrière : copies `/root/dzm-backups/docker-compose.yml.20261218-152609` et
+  `/root/dzm-backups/env.20261218-152609`, puis `docker compose -f docker-compose.yml -f docker-compose.s3.yml up -d --no-deps auth`.
+- À faire : l'utilisateur confirme à l'œil le mail reçu à la prochaine vraie inscription
+  (objet « DZMarket - Confirmez votre email / تأكيد… », bouton FR ou AR).
+
 ## 2026-12-18 — Claude : 1.0.11+53 préparée (toutes plateformes), petits correctifs Véhicules
 
 - Version : build 53 (marketing 1.0.11 inchangé) dans `pubspec.yaml`, `codemagic.yaml`
