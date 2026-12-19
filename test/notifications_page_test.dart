@@ -164,4 +164,40 @@ void main() {
       expect(find.textContaining('{order_id}'), findsNothing);
     },
   );
+
+  // Regression (app_errors 5398, web 1.0.11+53): the preferences sheet
+  // rebuilt with the page's own context after the page was gone.
+  testWidgets(
+    'preferences sheet keeps working after the page under it is gone',
+    (tester) async {
+      final service = _FakeNotificationInboxService(notifications: const []);
+      final showPage = ValueNotifier<bool>(true);
+      addTearDown(showPage.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fr'),
+          home: ValueListenableBuilder<bool>(
+            valueListenable: showPage,
+            builder: (context, show, _) => show
+                ? NotificationsPage(service: service)
+                : const Scaffold(body: SizedBox.shrink()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.tune_outlined));
+      await tester.pumpAndSettle();
+      expect(find.text('Préférences notifications'), findsOneWidget);
+
+      showPage.value = false;
+      await tester.pump();
+      await service.muteFor(const Duration(hours: 8));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Notifications en pause'), findsOneWidget);
+    },
+  );
 }
