@@ -194,6 +194,7 @@ type CourierFetchResult = {
 };
 
 type ReturnsSyncMetrics = {
+  deferred_orders: number;
   orders_scanned: number;
   pending_orders: number;
   returns_inserted: number;
@@ -210,6 +211,7 @@ type ReturnsSyncMetrics = {
 };
 
 const emptyReturnsMetrics = (): ReturnsSyncMetrics => ({
+  deferred_orders: 0,
   orders_scanned: 0,
   pending_orders: 0,
   returns_inserted: 0,
@@ -804,6 +806,19 @@ const sendPendingPushNotifications = async (
   return metrics;
 };
 
+// The runner starts every minute. A parcel of an old open order rarely moves, so it
+// is checked once an hour after 14 days and once a day after 60 days. The order id
+// picks the minute, which spreads the carrier calls over the period.
+const isDueForCarrierCheck = (
+  orderId: number,
+  createdAt: unknown,
+  nowMs: number,
+) => {
+  const ageDays = (nowMs - Date.parse(textValue(createdAt))) / 86_400_000;
+  const periodMinutes = ageDays > 60 ? 1440 : ageDays > 14 ? 60 : 1;
+  return Math.floor(nowMs / 60_000) % periodMinutes === orderId % periodMinutes;
+};
+
 const normalizeReturnStatus = (status: string | null) => {
   if (!status) return null;
   if (status === "returned_to_sender") return status;
@@ -824,6 +839,7 @@ const normalizeCourierForEvent = (courierId: string, courierName: string) => {
 
 const syncBuyerReturns = async (
   supabase: ReturnType<typeof createClient>,
+  runStartedAt: number,
 ): Promise<ReturnsSyncMetrics> => {
   const metrics = emptyReturnsMetrics();
   const since = new Date();
@@ -907,13 +923,17 @@ const syncBuyerReturns = async (
         !existingOrders.has(orderId);
     });
     metrics.pending_orders += pending.length;
-    if (pending.length === 0) continue;
+    const due = pending.filter((order) =>
+      isDueForCarrierCheck(Number(order.id), order.created_at, runStartedAt)
+    );
+    metrics.deferred_orders += pending.length - due.length;
+    if (due.length === 0) continue;
 
     const missingPairs = new Map<
       string,
       { sellerId: string; courierId: string }
     >();
-    for (const order of pending) {
+    for (const order of due) {
       const sellerId = order.seller_id?.toString() ?? "";
       const courierId = order.courier_id?.toString() ?? "";
       if (!sellerId || !courierId) continue;
@@ -951,7 +971,7 @@ const syncBuyerReturns = async (
       }
     }
 
-    for (const order of pending) {
+    for (const order of due) {
       if (!hasTimeBudget()) {
         metrics.time_budget_exhausted = true;
         break;
@@ -1177,6 +1197,53 @@ const syncBuyerReturns = async (
   return metrics;
 };
 
+// post_order_event ignores a reminder that already exists. Read the existing ones
+// first so the same orders are not sent to it every minute. Same scope as the SQL
+// function: the message must be in the conversation of that order. On any read
+// error the order is not skipped, so the call is made as before.
+const ordersAlreadyReminded = async (
+  supabase: ReturnType<typeof createClient>,
+  orderIds: number[],
+  reminder: string,
+): Promise<Set<number>> => {
+  const done = new Set<number>();
+  const scope = (row: Record<string, unknown>) =>
+    `${row.product_id}|${row.buyer_id}|${row.seller_id}`;
+  // Small chunks keep the request address short.
+  for (let from = 0; from < orderIds.length; from += 100) {
+    const ids = orderIds.slice(from, from + 100);
+    const { data: messages, error: messagesError } = await supabase
+      .from("messages")
+      .select("dedupe_key,conversation_id")
+      .in("dedupe_key", ids.map((id) => `order:${id}:${reminder}`));
+    if (messagesError || !messages?.length) continue;
+    const { data: conversations, error: conversationsError } = await supabase
+      .from("conversations")
+      .select("id,product_id,buyer_id,seller_id")
+      .in("id", [...new Set(messages.map((row) => row.conversation_id))]);
+    if (conversationsError) continue;
+    const { data: orders, error: ordersError } = await supabase
+      .from("orders")
+      .select("id,product_id,buyer_id,seller_id")
+      .in("id", ids);
+    if (ordersError) continue;
+    const scopes = new Map(
+      (conversations ?? []).map((row) => [String(row.id), scope(row)]),
+    );
+    const posted = new Set(
+      messages.map((row) =>
+        `${row.dedupe_key}#${scopes.get(String(row.conversation_id))}`
+      ),
+    );
+    for (const order of orders ?? []) {
+      if (posted.has(`order:${order.id}:${reminder}#${scope(order)}`)) {
+        done.add(Number(order.id));
+      }
+    }
+  }
+  return done;
+};
+
 const sendLabelReminders = async (
   supabase: ReturnType<typeof createClient>,
 ): Promise<number> => {
@@ -1224,10 +1291,15 @@ const sendLabelReminders = async (
     });
   }
 
+  const reminded = await ordersAlreadyReminded(
+    supabase,
+    orderIds,
+    "label_reminder_48h",
+  );
   let sent = 0;
   for (const order of orderList) {
     const orderId = Number(order?.id);
-    if (!Number.isFinite(orderId)) continue;
+    if (!Number.isFinite(orderId) || reminded.has(orderId)) continue;
     if (
       isArrangedDelivery(order?.delivery_method) ||
       isArrangedDelivery(order?.shipping_option)
@@ -1244,7 +1316,7 @@ const sendLabelReminders = async (
     if (hasOrderLabel || hasShipmentLabel) continue;
 
     try {
-      await supabase.rpc("post_order_event", {
+      const { error } = await supabase.rpc("post_order_event", {
         p_order_id: orderId,
         p_event: "order_label_reminder",
         p_payload: {
@@ -1254,7 +1326,7 @@ const sendLabelReminders = async (
         },
         p_dedupe_key: `order:${orderId}:label_reminder_48h`,
       });
-      sent += 1;
+      if (!error) sent += 1;
     } catch (_) {
       // Do not fail runner on one reminder event.
     }
@@ -1302,6 +1374,7 @@ type CarrierScanReminderMetrics = {
   skipped_no_label: number;
   skipped_final: number;
   skipped_progress: number;
+  skipped_already_sent: number;
 };
 
 const emptyCarrierScanReminderMetrics = (): CarrierScanReminderMetrics => ({
@@ -1315,6 +1388,7 @@ const emptyCarrierScanReminderMetrics = (): CarrierScanReminderMetrics => ({
   skipped_no_label: 0,
   skipped_final: 0,
   skipped_progress: 0,
+  skipped_already_sent: 0,
 });
 
 const sendCarrierScanReminders = async (
@@ -1437,10 +1511,19 @@ const sendCarrierScanReminders = async (
     orderById.set(id, orderRow as Record<string, unknown>);
   }
 
+  const reminded = await ordersAlreadyReminded(
+    supabase,
+    orderIds,
+    "carrier_scan_reminder_96h",
+  );
   for (const shipment of shipments) {
     const orderId = Number(shipment?.order_id);
     if (!Number.isFinite(orderId)) {
       metrics.skipped_bad_order_id += 1;
+      continue;
+    }
+    if (reminded.has(orderId)) {
+      metrics.skipped_already_sent += 1;
       continue;
     }
 
@@ -1500,7 +1583,7 @@ const sendCarrierScanReminders = async (
       : "shipped";
 
     try {
-      await supabase.rpc("post_order_event", {
+      const { error } = await supabase.rpc("post_order_event", {
         p_order_id: orderId,
         p_event: "order_carrier_scan_reminder",
         p_payload: {
@@ -1513,7 +1596,7 @@ const sendCarrierScanReminders = async (
         },
         p_dedupe_key: `order:${orderId}:carrier_scan_reminder_96h`,
       });
-      metrics.sent += 1;
+      if (!error) metrics.sent += 1;
     } catch (_) {
       // Do not fail runner on one reminder event.
     }
@@ -1523,6 +1606,8 @@ const sendCarrierScanReminders = async (
 };
 
 serve(async (req) => {
+  // Read once: the earlier steps must not shift the minute used for carrier checks.
+  const runStartedAt = Date.now();
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -1629,7 +1714,7 @@ serve(async (req) => {
     // Do not fail job runner if cancellation fails
   }
   try {
-    returnsMetrics = await syncBuyerReturns(supabase);
+    returnsMetrics = await syncBuyerReturns(supabase, runStartedAt);
   } catch (e) {
     returnsMetrics.sync_error = e instanceof Error ? e.message : String(e);
   }
