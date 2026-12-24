@@ -37,6 +37,18 @@ Read this for schema, SQL, RPC, RLS, and production DB work.
 - A new `orders` column that the app must write has to be added to these lists, or the write is refused.
 - Orders are created through `create_order` only (no INSERT policy). Server jobs (service role) are not limited.
 
+## Orders: Stock (2026-12-24)
+
+- `create_order` takes one unit when the order is placed; delivery only counts
+  the sale (`sold_count`).
+- Trigger `orders_stock_on_cancel` gives the unit back on cancellation and takes
+  it again if the order is reactivated. `orders.stock_released` records it.
+- A delivered order never gives its unit back automatically. A listing hidden
+  because its last unit went comes back online when that order is cancelled.
+- App and edge functions must not adjust `stock_quantity` on order changes.
+- Regression test, on a throwaway copy of the schema only:
+  `psql -f supabase/tests/orders_stock_test.sql`.
+
 ## Function Privileges (mandatory for every new function)
 
 - Supabase default privileges grant EXECUTE to `anon` and `authenticated`.
