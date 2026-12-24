@@ -1,6 +1,6 @@
 # Server Ops Notes
 
-Updated: 2026-12-08
+Updated: 2026-12-24
 
 Read this for production checks, Supabase self-hosting, Hetzner, web deploy, and logs.
 
@@ -105,3 +105,14 @@ Check whether the problem is token registration or FCM/APNs delivery:
 - Deploiement : sauvegarder puis remplacer
   `volumes/functions/job-runner/index.ts` (fins de ligne LF). Pris en compte
   en une minute, sans redemarrage. Retour arriere : recopier la sauvegarde.
+
+## create_shipment
+
+- Deploiement : sauvegarder puis remplacer `volumes/functions/create_shipment/index.ts`
+  (ecrire a cote puis `mv`, fins de ligne CRLF). Pris en compte en une minute, sans redemarrage.
+  Version d'avant le 24/12 : `/opt/supabase/backups/create-shipment-20261224/index.ts.before`.
+- Verifier avant : demarrer la nouvelle version dans un conteneur jetable de la meme image,
+  `--network none`, fausses cles, cache `/root/.cache/deno` copie (memes bibliotheques).
+- Regles a ne pas casser : liens d'etiquette signes seulement dans `labels/<vendeur>/` ;
+  livraison gratuite, assurance et echange seulement si l'annonce les offre.
+- Test : `supabase/tests/create_shipment_checks_test.mjs` (commandes en tete du fichier).

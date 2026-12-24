@@ -55,6 +55,24 @@ const isArrangedDelivery = (value: unknown) => {
 const pick = (selection: Selection | undefined, key: string) =>
   selection ? selection[key] : undefined;
 
+// Free delivery, insurance and exchange cost the seller money, and the selection
+// is written by the client: keep them only when the listing offers them. An
+// unreadable listing changes nothing.
+const withListingOptions = (
+  selection: Selection | undefined,
+  listing: Record<string, unknown> | null,
+): Selection | undefined => {
+  if (!selection || !listing) return selection;
+  const result: Selection = { ...selection };
+  if (listing.shipping_free !== true) result.freeshipping = false;
+  if (listing.insurance_active !== true) {
+    result.insuranceActive = false;
+    result.insurance_active = false;
+  }
+  if (listing.exchange_after_delivery !== true) result.hasExchange = false;
+  return result;
+};
+
 const clientIp = (req: Request) => {
   const forwarded = req.headers.get("x-forwarded-for") ?? "";
   if (forwarded) return forwarded.split(",")[0].trim();
@@ -464,21 +482,32 @@ const extractStorageObjectRef = (rawUrl: string): StorageObjectRef | null => {
   return { bucket, path };
 };
 
+// The stored link is client-writable and gets signed with the admin key: only a
+// label from this seller's own folder may be signed.
+const isSellerLabelRef = (ref: StorageObjectRef, sellerId: string) => {
+  const [folder, name, ...rest] = ref.path.split("/");
+  return ref.bucket === "labels" && !!sellerId && folder === sellerId &&
+    rest.length === 0 && /^[A-Za-z0-9._ -]+$/.test(name ?? "") &&
+    name !== "." && name !== "..";
+};
+
 const refreshSignedLabelUrl = async ({
   supabaseAdmin,
   rawUrl,
+  sellerId,
   preferredOrigin,
   expiresInSeconds = 60 * 60 * 24,
 }: {
   supabaseAdmin: ReturnType<typeof createClient>;
   rawUrl: string;
+  sellerId: string;
   preferredOrigin?: URL | null;
   expiresInSeconds?: number;
 }) => {
   const original = textValue(rawUrl);
   if (!original) return original;
   const objectRef = extractStorageObjectRef(original);
-  if (!objectRef) {
+  if (!objectRef || !isSellerLabelRef(objectRef, sellerId)) {
     return rewriteSignedLabelUrl(original, { preferredOrigin });
   }
 
@@ -1478,6 +1507,7 @@ serve(async (req) => {
     const safeLabelUrl = await refreshSignedLabelUrl({
       supabaseAdmin,
       rawUrl: existingLabelUrl,
+      sellerId: textValue(order.seller_id),
       preferredOrigin: requestPublicOrigin,
     });
     const hasRefreshableStorageRef = extractStorageObjectRef(existingLabelUrl);
@@ -1500,7 +1530,7 @@ serve(async (req) => {
     return jsonResponse({ ok: false, message: "Missing courier info" }, 400);
   }
 
-  const selection =
+  const requestedSelection =
     (payload.selection as Selection | undefined) ??
     (order?.shipping_selection as Selection | undefined);
   let productSnapshot: Record<string, unknown> | null = null;
@@ -1508,7 +1538,8 @@ serve(async (req) => {
     const { data: productData } = await supabaseAdmin
       .from("products")
       .select(
-        "id,title,declared_value,weight_kg,height_cm,width_cm,length_cm",
+        "id,title,declared_value,weight_kg,height_cm,width_cm,length_cm," +
+          "shipping_free,insurance_active,exchange_after_delivery",
       )
       .eq("id", order.product_id)
       .maybeSingle();
@@ -1516,6 +1547,7 @@ serve(async (req) => {
       productSnapshot = productData as Record<string, unknown>;
     }
   }
+  const selection = withListingOptions(requestedSelection, productSnapshot);
   const deliveryMode =
     textValue(payload.delivery_mode) || textValue(order.delivery_method);
   const shippingOption =
@@ -1707,6 +1739,7 @@ serve(async (req) => {
     labelUrl = await refreshSignedLabelUrl({
       supabaseAdmin,
       rawUrl: labelUrl,
+      sellerId: textValue(order.seller_id),
       preferredOrigin: requestPublicOrigin,
     });
     return jsonResponse({
