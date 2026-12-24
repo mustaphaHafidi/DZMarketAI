@@ -70,9 +70,11 @@ se multiplient sur une meme journee.
    champs. Quelques comptes sont sans profil. Migration soumise a l'accord du
    fondateur ; colonnes nullables sans defaut, car les versions installees
    appliquent deja `lang` des qu'il existe.
-8. Suivi des colis : le statut n'est jamais mis a jour. `job-runner` lit et
-   ecrit des colonnes absentes de `shipments` (`events`, `carrier`, `option`,
-   `delivery_mode`).
+8. FAIT le 2026-12-24 (`job-runner`, serveur) : le suivi ecrit seulement
+   `status` et `tracking_number` de `shipments`, ignore les commandes annulees
+   ou livrees, utilise l'adresse Ecotrack du vendeur et attend 1 h apres des
+   cles refusees. Reste : prevenir le vendeur, et verifier la reconnaissance
+   des statuts (recherche de mots) sur une vraie reponse transporteur.
 9. Erreurs 504 sur des requetes profil (7, 2 utilisateurs) : origine non
    prouvee, a confirmer avant tout correctif.
 10. `job-runner` : environ 2 700 appels `post_order_event` par heure sans

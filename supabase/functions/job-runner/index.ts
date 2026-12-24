@@ -187,7 +187,11 @@ const detectTrackingStatus = (data: unknown) => {
   const joined = parts.join(" ");
   return detectTrackingStatusFromText(joined);
 };
-type CourierFetchResult = { ok: boolean; data: unknown | null };
+type CourierFetchResult = {
+  ok: boolean;
+  data: unknown | null;
+  authRejected?: boolean;
+};
 
 type ReturnsSyncMetrics = {
   orders_scanned: number;
@@ -200,6 +204,9 @@ type ReturnsSyncMetrics = {
   time_budget_exhausted: boolean;
   stats_refresh_error: boolean;
   sync_error: string | null;
+  auth_blocked_orders: number;
+  shipment_status_writes: number;
+  shipment_write_errors: number;
 };
 
 const emptyReturnsMetrics = (): ReturnsSyncMetrics => ({
@@ -213,6 +220,9 @@ const emptyReturnsMetrics = (): ReturnsSyncMetrics => ({
   time_budget_exhausted: false,
   stats_refresh_error: false,
   sync_error: null,
+  auth_blocked_orders: 0,
+  shipment_status_writes: 0,
+  shipment_write_errors: 0,
 });
 
 const consumeRateLimit = async (
@@ -340,16 +350,50 @@ const fetchJson = async (
       attempts,
       timeoutMs,
     );
-    if (!resp.ok) return { ok: false, data: null };
+    if (!resp.ok) {
+      // Refused credentials will not heal by themselves: the caller backs off.
+      const authRejected = resp.status === 401 || resp.status === 403 ||
+        (resp.status === 400 && /api (id|token)/i.test(await resp.text()));
+      return { ok: false, data: null, authRejected };
+    }
     return { ok: true, data: await resp.json() };
   } catch {
     return { ok: false, data: null };
   }
 };
 
-const ecotrackBaseUrls = () => {
+const AUTH_BLOCK_PREFIX = "carrier_auth_block:";
+const AUTH_BLOCK_SECONDS = 3600;
+
+// Same host rule as create_shipment: the seller token only goes to Ecotrack
+// hosts, or to hosts the operator has listed.
+const sellerEcotrackBaseUrl = (value: unknown) => {
+  if (typeof value !== "string" || !value.trim()) return "";
+  try {
+    const parsed = new URL(value.trim());
+    const host = parsed.hostname.toLowerCase();
+    const allowed = (Deno.env.get("ECOTRACK_ALLOWED_HOSTS") ?? "")
+      .split(",")
+      .map((h) => h.trim().toLowerCase())
+      .filter(Boolean);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
+      return "";
+    }
+    if (parsed.port && parsed.port !== "443") return "";
+    if (
+      host !== "ecotrack.dz" && !host.endsWith(".ecotrack.dz") &&
+      !allowed.includes(host)
+    ) return "";
+    return `https://${host}`;
+  } catch {
+    return "";
+  }
+};
+
+const ecotrackBaseUrls = (sellerBaseUrl = "") => {
   const envValue = (Deno.env.get("ECOTRACK_BASE_URL") ?? "").trim();
   const candidates = [
+    sellerBaseUrl,
     envValue,
     "https://api.ecotrack.dz",
     "https://ovred.ecotrack.dz",
@@ -792,9 +836,21 @@ const syncBuyerReturns = async (
   let scanned = 0;
   const settingsCache = new Map<
     string,
-    { api_key: string; api_secret: string } | null
+    { api_key: string; api_secret: string; base_url: string } | null
   >();
   const hasTimeBudget = () => Date.now() + 1500 < deadlineMs;
+
+  const { data: blocks } = await supabase
+    .from("rate_limits")
+    .select("key")
+    .like("key", `${AUTH_BLOCK_PREFIX}%`)
+    .gte(
+      "window_start",
+      new Date(Date.now() - AUTH_BLOCK_SECONDS * 1000).toISOString(),
+    );
+  const blocked = new Set<string>(
+    (blocks ?? []).map((row) => String(row.key)),
+  );
 
   for (let batch = 0; batch < maxBatches && scanned < maxOrders; batch++) {
     if (!hasTimeBudget()) {
@@ -809,6 +865,7 @@ const syncBuyerReturns = async (
         "id,buyer_id,seller_id,courier_id,courier_name,tracking_number,created_at",
       )
       .not("tracking_number", "is", null)
+      .not("status", "in", "(cancelled,delivered)")
       .gte("created_at", since.toISOString())
       .order("created_at", { ascending: false })
       .range(from, to);
@@ -871,7 +928,7 @@ const syncBuyerReturns = async (
 
       const { data: settings, error: settingsError } = await supabase
         .from("seller_delivery_settings")
-        .select("owner_id,courier_id,api_key,api_secret")
+        .select("owner_id,courier_id,api_key,api_secret,extra")
         .in("owner_id", sellerIds)
         .in("courier_id", courierIds);
       if (settingsError) throw settingsError;
@@ -884,6 +941,7 @@ const syncBuyerReturns = async (
         settingsCache.set(`${row.owner_id}:${row.courier_id}`, {
           api_key: row.api_key,
           api_secret: row.api_secret ?? "",
+          base_url: sellerEcotrackBaseUrl(row.extra?.base_url),
         });
       }
     }
@@ -903,6 +961,13 @@ const syncBuyerReturns = async (
       const tracking = order.tracking_number?.toString() ?? "";
       if (!tracking) continue;
 
+      const blockKey = `${AUTH_BLOCK_PREFIX}${order.seller_id}:${courierId}`;
+      if (blocked.has(blockKey)) {
+        metrics.auth_blocked_orders += 1;
+        continue;
+      }
+
+      let authRejected = false;
       let trackingData: unknown = null;
       if (normalized.includes("yalidine")) {
         metrics.courier_api_calls += 1;
@@ -919,9 +984,10 @@ const syncBuyerReturns = async (
           },
         );
         if (!response.ok) metrics.courier_api_failures += 1;
+        authRejected = !!response.authRejected;
         trackingData = response.data;
       } else if (normalized.includes("ecotrack")) {
-        for (const base of ecotrackBaseUrls()) {
+        for (const base of ecotrackBaseUrls(settings.base_url)) {
           metrics.courier_api_calls += 1;
           const response = await fetchJson(
             supabase,
@@ -937,6 +1003,7 @@ const syncBuyerReturns = async (
             },
           );
           if (!response.ok) metrics.courier_api_failures += 1;
+          if (response.authRejected) authRejected = true;
           trackingData = response.data;
           if (trackingData) break;
         }
@@ -955,6 +1022,7 @@ const syncBuyerReturns = async (
           },
         );
         if (!response.ok) metrics.courier_api_failures += 1;
+        authRejected = !!response.authRejected;
         trackingData = response.data;
       } else if (normalized.includes("guepex")) {
         if (!settings.api_secret) continue;
@@ -972,7 +1040,7 @@ const syncBuyerReturns = async (
               Accept: "application/json",
             },
           );
-          if (!response.ok) {
+          if (!response.ok && !response.authRejected) {
             response = await fetchJson(
               supabase,
               "guepex",
@@ -987,8 +1055,20 @@ const syncBuyerReturns = async (
             );
           }
           if (!response.ok) metrics.courier_api_failures += 1;
+          if (response.authRejected) authRejected = true;
           trackingData = response.data;
           if (trackingData) break;
+        }
+      }
+
+      // One refusal is enough: leave this seller and carrier alone for an hour.
+      // Another host may still accept the token, so only block without data.
+      if (!trackingData && authRejected) {
+        blocked.add(blockKey);
+        try {
+          await consumeRateLimit(supabase, blockKey, 1, AUTH_BLOCK_SECONDS);
+        } catch (_) {
+          // Without the stored block the next run simply tries again.
         }
       }
 
@@ -1052,63 +1132,27 @@ const syncBuyerReturns = async (
           // Ignore tracking message errors
         }
 
-        try {
-          const { data: shipmentRow } = await supabase
-            .from("shipments")
-            .select(
-              "events,status,tracking_number,carrier,option,delivery_mode,label_url",
-            )
-            .eq("order_id", Number(order.id))
-            .maybeSingle();
-
-          const existingEvents = (shipmentRow?.events as unknown as Array<
-            Record<string, unknown>
-          >) ?? [];
-          const eventExists = existingEvents.some((e) => {
-            const key = e?.key as string | undefined;
-            const status = e?.status as string | undefined;
-            return key === `status:${trackingStatus}` ||
-              status === trackingStatus;
-          });
-          const updatedEvents = eventExists ? existingEvents : [
-            ...existingEvents,
-            {
-              key: `status:${trackingStatus}`,
-              status: trackingStatus,
-              title: trackingStatus,
-              i18n_key: `order.status.${trackingStatus}`,
-              description: courierName || courierId || "",
-              at: new Date().toISOString(),
-            },
-          ];
-
-          if (shipmentRow) {
-            await supabase
-              .from("shipments")
-              .update({
-                status: trackingStatus,
-                tracking_number: tracking,
-                events: updatedEvents,
-                carrier: shipmentRow.carrier ?? courierName ?? courierId,
-                option: shipmentRow.option,
-                delivery_mode: shipmentRow.delivery_mode,
-                label_url: shipmentRow.label_url,
-              })
-              .eq("order_id", Number(order.id));
-          } else {
-            await supabase.from("shipments").insert({
-              order_id: Number(order.id),
-              tracking_number: tracking,
-              status: trackingStatus,
-              carrier: courierName ?? courierId,
-              option: null,
-              delivery_mode: null,
-              label_url: null,
-              events: updatedEvents,
-            });
-          }
-        } catch (_) {
-          // Ignore shipment timeline errors
+        // shipments only has tracking_number and status for tracking data.
+        const orderId = Number(order.id);
+        const { data: shipmentRow, error: readError } = await supabase
+          .from("shipments")
+          .select("status")
+          .eq("order_id", orderId)
+          .maybeSingle();
+        if (readError) {
+          metrics.shipment_write_errors += 1;
+        } else if (
+          shipmentRow?.status !== "delivered" &&
+          shipmentRow?.status !== trackingStatus
+        ) {
+          const values = { status: trackingStatus, tracking_number: tracking };
+          const { error: writeError } = shipmentRow
+            ? await supabase.from("shipments").update(values)
+              .eq("order_id", orderId)
+            : await supabase.from("shipments")
+              .insert({ order_id: orderId, ...values });
+          if (writeError) metrics.shipment_write_errors += 1;
+          else metrics.shipment_status_writes += 1;
         }
       }
     }

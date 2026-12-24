@@ -96,3 +96,12 @@ Check whether the problem is token registration or FCM/APNs delivery:
   100% active (0% reclaimable) — there was no dangling-image bloat to clear.
   Re-check with `docker system df` before ever running `docker image prune`;
   only prune if it reports non-zero `RECLAIMABLE`.
+
+## job-runner
+
+- Lance chaque minute par `/etc/cron.d/dzmarket-job-runner` (dzm-app-01) ;
+  dernier resultat : `/var/log/dzmarket-job-runner-last.json`. Ne pas ajouter
+  un second declencheur GitHub.
+- Deploiement : sauvegarder puis remplacer
+  `volumes/functions/job-runner/index.ts` (fins de ligne LF). Pris en compte
+  en une minute, sans redemarrage. Retour arriere : recopier la sauvegarde.
