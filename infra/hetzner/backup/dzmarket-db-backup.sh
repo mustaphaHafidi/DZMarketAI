@@ -2,6 +2,7 @@
 # Daily DZMarket backup, installed on the app server as /usr/local/bin/dzmarket-db-backup.
 #   database  -> local (7 days) + private bucket on the storage server (30 days)
 #   user files -> copied from the storage server to the app server (nothing is ever removed)
+# "check" mode (second cron line): no successful backup for 26 h -> one row in the admin error list.
 # Only the DZMarket storage bucket is read. Credentials come from the Supabase .env and are never printed.
 set -euo pipefail
 umask 077
@@ -10,8 +11,21 @@ DIR=/opt/supabase/backups/daily
 FILES=/opt/supabase/backups/files
 BUCKET=dzm-db-backups
 ts=$(date +%Y%m%d-%H%M%S)
-trap 'rc=$?; rm -f "$DIR"/*.tmp; [ $rc -eq 0 ] || echo "$ts FAIL: exit $rc"' EXIT
+trap 'rc=$?; rm -f "$DIR/postgres-$ts.dump.tmp"; [ $rc -eq 0 ] || echo "$ts FAIL: exit $rc"' EXIT
 mkdir -p "$DIR" "$FILES"
+
+# The marker is written only at the very end of a full run, so it also covers a run
+# that never started or was killed.
+if [ "${1:-}" = check ]; then
+  if [ -z "$(find "$DIR" -name last-success -mmin -1560)" ]; then
+    docker exec supabase-db psql -U supabase_admin -d postgres -qv ON_ERROR_STOP=1 -c \
+      "insert into public.app_errors(platform, message, context) values ('server',
+       'Sauvegarde DZMarket : aucune sauvegarde réussie depuis 26 h',
+       jsonb_build_object('code', 'db_backup_missing', 'log', '/var/log/dzmarket-db-backup.log'))"
+    echo "$ts ALERT: no successful backup for 26 h"
+  fi
+  exit 0
+fi
 
 env_value() { grep -m1 "^$1=" .env | cut -d= -f2- | tr -d '"\r'; }
 export RCLONE_CONFIG=/dev/null RCLONE_CONFIG_BK_TYPE=s3 RCLONE_CONFIG_BK_PROVIDER=Minio
@@ -37,4 +51,5 @@ rclone copy "bk:$files_bucket" "$FILES/$files_bucket" --quiet
 
 find "$DIR" -type f -mtime +7 -delete
 rclone delete "bk:$BUCKET" --min-age 30d --include "postgres-*.dump" --include "globals-*.sql.gz"
+touch "$DIR/last-success"
 echo "$ts ok tables=$tables dump=$(stat -c %s "$DIR/postgres-$ts.dump") files=$(find "$FILES" -type f | wc -l)"

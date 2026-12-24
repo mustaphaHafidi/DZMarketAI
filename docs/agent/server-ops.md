@@ -38,7 +38,9 @@ Read this for production checks, Supabase self-hosting, Hetzner, web deploy, and
   User files: copied to `/opt/supabase/backups/files/` (never removed there).
 - Restore verified 2026-12-24 in a throwaway container: 63 tables, identical row counts.
   Strip `PASSWORD ...` from the globals file when restoring into a test container.
-- No alert on failure yet: check the log before saying last night's backup exists.
+- Alert (tested 2026-12-24): at 03:40, `dzmarket-db-backup check` adds one row to
+  `app_errors` (admin error list, code `db_backup_missing`) when no full run succeeded
+  for 26 h. It does not cover a dead cron service or server: check the log then.
 
 ## Edge Function Smoke Test
 
