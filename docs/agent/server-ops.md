@@ -105,6 +105,8 @@ Check whether the problem is token registration or FCM/APNs delivery:
 - Lance chaque minute par `/etc/cron.d/dzmarket-job-runner` (dzm-app-01) ;
   dernier resultat : `/var/log/dzmarket-job-runner-last.json`. Ne pas ajouter
   un second declencheur GitHub.
+- Colis anciens : interroges une fois par heure apres 14 jours, une fois par jour apres 60 jours.
+- Rappels deja envoyes : plus renvoyes. Test : `supabase/tests/job_runner_polling_test.mjs`.
 - Deploiement : sauvegarder puis remplacer
   `volumes/functions/job-runner/index.ts` (fins de ligne LF). Pris en compte
   en une minute, sans redemarrage. Retour arriere : recopier la sauvegarde.
