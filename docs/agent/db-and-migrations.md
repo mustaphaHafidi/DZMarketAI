@@ -1,6 +1,6 @@
 # DB And Migrations Notes
 
-Updated: 2026-12-08
+Updated: 2026-12-24
 
 Read this for schema, SQL, RPC, RLS, and production DB work.
 
@@ -48,6 +48,16 @@ Read this for schema, SQL, RPC, RLS, and production DB work.
 - App and edge functions must not adjust `stock_quantity` on order changes.
 - Regression test, on a throwaway copy of the schema only:
   `psql -f supabase/tests/orders_stock_test.sql`.
+
+## Listings: Sold Out And Restock (2026-12-24)
+
+- Trigger `products_auto_archive` closes a listing at stock 0 (`sold`, archived).
+- Restocking it reopens it (`active`, visible) for every client; the app sends
+  the stock only.
+- Restocking never un-archives a listing blocked by moderation, nor one the seller
+  hid while it still had stock. One hidden by hand that then sells out reappears.
+- Regression test, on a throwaway copy of the schema only:
+  `psql -f supabase/tests/products_restock_test.sql`.
 
 ## Function Privileges (mandatory for every new function)
 
