@@ -352,7 +352,8 @@ const fetchJson = async (
     );
     if (!resp.ok) {
       // Refused credentials will not heal by themselves: the caller backs off.
-      const authRejected = resp.status === 401 || resp.status === 403 ||
+      // Not 403: a carrier may answer it for one parcel, not for the account.
+      const authRejected = resp.status === 401 ||
         (resp.status === 400 && /api (id|token)/i.test(await resp.text()));
       return { ok: false, data: null, authRejected };
     }
@@ -827,6 +828,8 @@ const syncBuyerReturns = async (
   const metrics = emptyReturnsMetrics();
   const since = new Date();
   since.setMonth(since.getMonth() - 12);
+  const recentSince = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+    .toISOString();
   const maxOrders = parseEnvInt("RETURNS_SYNC_MAX_ORDERS", 500, 20, 5000);
   const pageSize = parseEnvInt("RETURNS_SYNC_PAGE_SIZE", 100, 20, 500);
   const deadlineMs = Date.now() +
@@ -865,7 +868,9 @@ const syncBuyerReturns = async (
         "id,buyer_id,seller_id,courier_id,courier_name,tracking_number,created_at",
       )
       .not("tracking_number", "is", null)
-      .not("status", "in", "(cancelled,delivered)")
+      // The buyer can edit the status, so it must not stop return checks on a
+      // recent order. Older closed orders are no longer polled.
+      .or(`status.not.in.(cancelled,delivered),created_at.gte.${recentSince}`)
       .gte("created_at", since.toISOString())
       .order("created_at", { ascending: false })
       .range(from, to);
@@ -953,7 +958,9 @@ const syncBuyerReturns = async (
       }
       const courierId = order.courier_id ?? "";
       const courierName = order.courier_name ?? "";
-      const normalized = normalizeCourier(`${courierId} ${courierName}`);
+      // The keys are loaded by courier_id, so the carrier called must come from
+      // it too: courier_name is free text on the order.
+      const normalized = normalizeCourier(courierId);
       const settings = settingsCache.get(`${order.seller_id}:${courierId}`) ??
         null;
       if (!settings) continue;
