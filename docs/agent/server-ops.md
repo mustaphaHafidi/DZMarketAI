@@ -116,3 +116,11 @@ Check whether the problem is token registration or FCM/APNs delivery:
 - Regles a ne pas casser : liens d'etiquette signes seulement dans `labels/<vendeur>/` ;
   livraison gratuite, assurance et echange seulement si l'annonce les offre.
 - Test : `supabase/tests/create_shipment_checks_test.mjs` (commandes en tete du fichier).
+
+## Logs and disk
+
+- Container logs rotate via `/etc/logrotate.d/docker-containers` (250 MB, 10 files, copytruncate),
+  since 2026-12-24. Earlier logs: `/opt/supabase/backups/container-logs-20261224/` (compressed).
+- `docker system df` does not show what fills the disk: check the DB volume and database sizes.
+  The `_supabase` database (analytics logs, no retention) was 37 GB of 58 GB on 2026-12-24.
+- Truncating analytics tables deletes log history for good: ask the founder first.
