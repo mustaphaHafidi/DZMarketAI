@@ -1,0 +1,4 @@
+# Installed on the app server as /etc/cron.d/dzmarket-db-backup (server time).
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+40 2 * * * root /usr/local/bin/dzmarket-db-backup >> /var/log/dzmarket-db-backup.log 2>&1
