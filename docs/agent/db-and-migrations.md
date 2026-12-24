@@ -30,6 +30,13 @@ Read this for schema, SQL, RPC, RLS, and production DB work.
   file transfer, not a lossy shell paste from Windows.
 - RLS policies: never bypass without a service role edge function reason.
 
+## Orders: Client Write Rights (2026-12-24)
+
+- Trigger `orders_00_guard_client_write` limits direct API updates: the buyer or driver may only change
+  `shipping_selection`; the seller may change status, payment, carrier, tracking, label and fee columns.
+- A new `orders` column that the app must write has to be added to these lists, or the write is refused.
+- Orders are created through `create_order` only (no INSERT policy). Server jobs (service role) are not limited.
+
 ## Function Privileges (mandatory for every new function)
 
 - Supabase default privileges grant EXECUTE to `anon` and `authenticated`.
