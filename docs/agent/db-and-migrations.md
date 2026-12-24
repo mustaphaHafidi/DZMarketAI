@@ -59,6 +59,15 @@ Read this for schema, SQL, RPC, RLS, and production DB work.
 - Regression test, on a throwaway copy of the schema only:
   `psql -f supabase/tests/products_restock_test.sql`.
 
+## Listings: Blocked By Moderation (2026-12-24)
+
+- A blocked listing is always archived, whoever writes (trigger
+  `products_keep_moderation`): seller edit, Restore, order cancellation, server.
+- Restore does nothing on it, without an error: raising would also stop order
+  cancellations. After the admin lifts the block, the seller restores it.
+- Regression test, on a throwaway copy of the schema only:
+  `psql -f supabase/tests/products_blocked_test.sql`.
+
 ## Function Privileges (mandatory for every new function)
 
 - Supabase default privileges grant EXECUTE to `anon` and `authenticated`.
