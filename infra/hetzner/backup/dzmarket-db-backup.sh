@@ -1,21 +1,27 @@
 #!/usr/bin/env bash
 # Daily DZMarket backup, installed on the app server as /usr/local/bin/dzmarket-db-backup.
 #   database  -> local (7 days) + private bucket on the storage server (30 days)
-#   user files -> mirrored from the storage server to the app server
-# Credentials are read from the Supabase .env and never printed.
+#   user files -> copied from the storage server to the app server (nothing is ever removed)
+# Only the DZMarket storage bucket is read. Credentials come from the Supabase .env and are never printed.
 set -euo pipefail
 umask 077
 cd /opt/supabase/docker
 DIR=/opt/supabase/backups/daily
 FILES=/opt/supabase/backups/files
 BUCKET=dzm-db-backups
-MC_IMAGE=quay.io/minio/mc:latest # Docker Hub "minio/mc" is no longer available
-mkdir -p "$DIR" "$FILES"
-env_value() { grep -m1 "^$1=" .env | cut -d= -f2- | tr -d '"\r'; }
-export MC_HOST_bk="http://$(env_value MINIO_ACCESS_KEY):$(env_value MINIO_SECRET_KEY)@$(env_value MINIO_ENDPOINT)"
-mc() { docker run --rm --network host -e MC_HOST_bk -v "$DIR:/dump:ro" -v "$FILES:/files" "$MC_IMAGE" "$@"; }
-
 ts=$(date +%Y%m%d-%H%M%S)
+trap 'rc=$?; rm -f "$DIR"/*.tmp; [ $rc -eq 0 ] || echo "$ts FAIL: exit $rc"' EXIT
+mkdir -p "$DIR" "$FILES"
+
+env_value() { grep -m1 "^$1=" .env | cut -d= -f2- | tr -d '"\r'; }
+export RCLONE_CONFIG=/dev/null RCLONE_CONFIG_BK_TYPE=s3 RCLONE_CONFIG_BK_PROVIDER=Minio
+export RCLONE_CONFIG_BK_ACCESS_KEY_ID="$(env_value MINIO_ACCESS_KEY)"
+export RCLONE_CONFIG_BK_SECRET_ACCESS_KEY="$(env_value MINIO_SECRET_KEY)"
+export RCLONE_CONFIG_BK_ENDPOINT="http://$(env_value MINIO_ENDPOINT)"
+files_bucket=$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' supabase-storage </dev/null |
+  grep -m1 '^GLOBAL_S3_BUCKET=' | cut -d= -f2-)
+[ -n "$files_bucket" ] || { echo "$ts FAIL: storage bucket name not found"; exit 1; }
+
 docker exec supabase-db pg_dump -U supabase_admin -d postgres -Fc </dev/null > "$DIR/postgres-$ts.dump.tmp"
 mv "$DIR/postgres-$ts.dump.tmp" "$DIR/postgres-$ts.dump"
 docker exec supabase-db pg_dumpall -U supabase_admin --globals-only </dev/null | gzip > "$DIR/globals-$ts.sql.gz"
@@ -23,14 +29,12 @@ docker exec supabase-db pg_dumpall -U supabase_admin --globals-only </dev/null |
 tables=$(docker exec -i supabase-db pg_restore -l < "$DIR/postgres-$ts.dump" | grep -c ' TABLE DATA ')
 [ "$tables" -ge 40 ] || { echo "$ts FAIL: only $tables tables in the dump"; exit 1; }
 
-mc mb --ignore-existing "bk/$BUCKET" >/dev/null
-mc cp --quiet "/dump/postgres-$ts.dump" "/dump/globals-$ts.sql.gz" "bk/$BUCKET/" >/dev/null
+rclone mkdir "bk:$BUCKET"
+rclone copy "$DIR" "bk:$BUCKET" --include "*-$ts.*"
+rclone check "$DIR" "bk:$BUCKET" --include "*-$ts.*" --one-way --quiet
 
-# Mirror every other bucket (never --remove: a deleted file stays in the copy).
-for b in $(mc ls bk | awk '{print $NF}' | tr -d '/'); do
-  [ "$b" = "$BUCKET" ] || mc mirror --quiet --overwrite "bk/$b" "/files/$b" >/dev/null
-done
+rclone copy "bk:$files_bucket" "$FILES/$files_bucket" --quiet
 
 find "$DIR" -type f -mtime +7 -delete
-mc rm --recursive --force --older-than 30d "bk/$BUCKET" >/dev/null 2>&1 || true
+rclone delete "bk:$BUCKET" --min-age 30d --include "postgres-*.dump" --include "globals-*.sql.gz"
 echo "$ts ok tables=$tables dump=$(stat -c %s "$DIR/postgres-$ts.dump") files=$(find "$FILES" -type f | wc -l)"

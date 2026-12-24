@@ -32,10 +32,13 @@ Read this for production checks, Supabase self-hosting, Hetzner, web deploy, and
 
 - The database runs in the `supabase-db` container on the app server (database
   `postgres`). `_supabase` holds only analytics logs.
-- Manual backup `/opt/supabase/backups/db-postgres-20261208-082750.dump`, restore
-  verified 2026-12-08 in an isolated container (row counts identical).
-- NOT automated yet: `infra/hetzner/backup/dzmarket-db-backup.sh` needs founder
-  approval before installing its cron. Check this before saying backups exist.
+- Automatic since 2026-12-24, 02:40 server time: `/usr/local/bin/dzmarket-db-backup`
+  (source and cron file in `infra/hetzner/backup/`). Log: `/var/log/dzmarket-db-backup.log`.
+- Database: 7 days in `/opt/supabase/backups/daily/`, 30 days in the `dzm-db-backups` bucket.
+  User files: copied to `/opt/supabase/backups/files/` (never removed there).
+- Restore verified 2026-12-24 in a throwaway container: 63 tables, identical row counts.
+  Strip `PASSWORD ...` from the globals file when restoring into a test container.
+- No alert on failure yet: check the log before saying last night's backup exists.
 
 ## Edge Function Smoke Test
 
@@ -124,3 +127,5 @@ Check whether the problem is token registration or FCM/APNs delivery:
 - `docker system df` does not show what fills the disk: check the DB volume and database sizes.
   The `_supabase` database (analytics logs, no retention) was 37 GB of 58 GB on 2026-12-24.
 - Truncating analytics tables deletes log history for good: ask the founder first.
+- 2026-12-24: the API gateway log table was emptied (now 32 % disk used). Archive, restorable with
+  `pg_restore --data-only`: bucket `dzm-log-archives`, `api-gateway-logs-20261224.dump`.
