@@ -2,3 +2,4 @@
 SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 40 2 * * * root /usr/local/bin/dzmarket-db-backup >> /var/log/dzmarket-db-backup.log 2>&1
+40 3 * * * root /usr/local/bin/dzmarket-db-backup check >> /var/log/dzmarket-db-backup.log 2>&1
