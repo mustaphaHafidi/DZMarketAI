@@ -1344,25 +1344,6 @@ const isFinalShipmentStatus = (value: unknown) => {
     status === "cancelled";
 };
 
-const hasCarrierProgressEvent = (events: unknown) => {
-  if (!Array.isArray(events)) return false;
-  for (const event of events) {
-    const status = textValue(
-      typeof event === "object" && event !== null
-        ? (event as Record<string, unknown>).status
-        : "",
-    ).toLowerCase();
-    if (!status) continue;
-    if (isFinalShipmentStatus(status)) return true;
-    if (
-      status !== "pending" && status !== "validated" && status !== "shipped"
-    ) {
-      return true;
-    }
-  }
-  return false;
-};
-
 type CarrierScanReminderMetrics = {
   scanned: number;
   sent: number;
@@ -1373,7 +1354,6 @@ type CarrierScanReminderMetrics = {
   skipped_recent: number;
   skipped_no_label: number;
   skipped_final: number;
-  skipped_progress: number;
   skipped_already_sent: number;
 };
 
@@ -1387,7 +1367,6 @@ const emptyCarrierScanReminderMetrics = (): CarrierScanReminderMetrics => ({
   skipped_recent: 0,
   skipped_no_label: 0,
   skipped_final: 0,
-  skipped_progress: 0,
   skipped_already_sent: 0,
 });
 
@@ -1404,11 +1383,6 @@ const sendCarrierScanReminders = async (
     5000,
   );
   const queries = [
-    {
-      select: "order_id,status,label_url,tracking_number,created_at,events",
-      useCreatedFilter: true,
-      orderByCreated: true,
-    },
     {
       select: "order_id,status,label_url,tracking_number,created_at",
       useCreatedFilter: true,
@@ -1431,8 +1405,7 @@ const sendCarrierScanReminders = async (
       error.hint ?? ""
     }`.toLowerCase();
     return blob.includes("column") &&
-      (blob.includes("events") || blob.includes("updated_at") ||
-        blob.includes("created_at"));
+      (blob.includes("updated_at") || blob.includes("created_at"));
   };
 
   let shipments: Array<Record<string, unknown>> = [];
@@ -1572,11 +1545,6 @@ const sendCarrierScanReminders = async (
       metrics.skipped_final += 1;
       continue;
     }
-    if (hasCarrierProgressEvent(shipment?.events)) {
-      metrics.skipped_progress += 1;
-      continue;
-    }
-
     const currentStatus = textValue(shipment?.status).toLowerCase();
     const safeStatus = /^[a-z0-9_]+$/.test(currentStatus) && currentStatus
       ? currentStatus

@@ -83,6 +83,11 @@ globalThis.fetch = async (input, init = {}) => {
     }
     const table = p.slice('/rest/v1/'.length);
     if (table === 'messages' && world.messagesError) return json({ message: 'boom' }, 500);
+    // The production table has no "events" column: asking for it is refused.
+    if (table === 'shipments' && (url.searchParams.get('select') ?? '').split(',').includes('events')) {
+      world.refused += 1;
+      return json({ code: '42703', message: 'column shipments.events does not exist' }, 400);
+    }
     if (req.method === 'GET') {
       const rows = select(world.tables[table] ?? [], url.searchParams);
       return (req.headers.get('accept') ?? '').includes('vnd.pgrst.object')
@@ -129,7 +134,7 @@ const run = async (handler) => {
 };
 
 const newWorld = (tables, extra = {}) => ({
-  tables, posted: [], returns: [], calls: {}, ...extra,
+  tables, posted: [], returns: [], calls: {}, refused: 0, ...extra,
 });
 
 const order = (id, days, more = {}) => ({
@@ -148,7 +153,7 @@ const reminderTables = () => {
       order(4, 2.5, { status: 'pending' }), order(5, 2.5, { status: 'pending' })],
     shipments: [1, 2, 3].map((id) => ({
       order_id: id, status: 'shipped', label_url: 'x', tracking_number: null,
-      created_at: ago(10), events: [],
+      created_at: ago(10),
     })),
     conversations: [conv(1), conv(2), conv(3), conv(4), conv(5), conv(99)],
     messages: [msg(1, 'carrier_scan_reminder_96h'), msg(3, 'carrier_scan_reminder_96h', 'c99'),
@@ -176,6 +181,7 @@ world = newWorld(reminderTables()); await run(before);
 check('before: every reminder is posted again', keys() === all, keys());
 world = newWorld(reminderTables()); let result = await run(after);
 check('after: only the reminders not yet sent are posted', keys() === open, keys());
+check('after: no shipments query is refused', world.refused === 0, String(world.refused));
 check('after: counters', result.carrier_scan_reminders_sent === 2 &&
   result.carrier_scan_reminder_debug.skipped_already_sent === 1 && result.label_reminders_sent === 1,
 JSON.stringify([result.carrier_scan_reminders_sent, result.label_reminders_sent]));

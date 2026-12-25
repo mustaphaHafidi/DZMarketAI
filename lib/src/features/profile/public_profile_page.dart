@@ -62,6 +62,8 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
             .select()
             .eq('owner_id', widget.userId)
             .eq('is_archived', false)
+            // Same rule as search and the listing page.
+            .eq('moderation_status', 'approved')
             .order('created_at', ascending: false)
             .limit(60);
         if (!mounted) return;
