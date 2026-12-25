@@ -70,6 +70,8 @@ void main() {
       url: 'https://example.supabase.co',
       anonKey: 'test',
       httpClient: MockClient(_answer),
+      // No deep link listener: it needs a native plugin that tests do not have.
+      authOptions: const FlutterAuthClientOptions(detectSessionInUri: false),
     );
   });
 
