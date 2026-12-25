@@ -15,20 +15,21 @@ BUNDLE_ID = "com.dzmarket.app"
 
 WHATS_NEW = {
     "fr": (
-        "Nouveau : la catégorie Véhicules. Publiez une voiture, une moto, un "
-        "utilitaire ou des pièces, avec l'année, le kilométrage, le carburant et "
-        "la boîte de vitesses, et filtrez les annonces selon ces critères.\n"
+        "Photos : prenez-les avec l'appareil photo ou choisissez-les dans la "
+        "galerie, avec un envoi plus rapide.\n"
+        "Véhicules : publication d'annonce plus stable, avec la marque et le "
+        "modèle désormais demandés.\n"
         "Corrections et améliorations de stabilité."
     ),
     "ar": (
-        "جديد: قسم المركبات. انشر إعلان سيارة أو دراجة نارية أو مركبة نفعية أو "
-        "قطع غيار، مع سنة الصنع والمسافة المقطوعة ونوع الوقود وعلبة السرعة، "
-        "وابحث في الإعلانات حسب هذه المعايير.\n"
+        "الصور: التقطها بالكاميرا أو اخترها من المعرض، مع رفع أسرع.\n"
+        "المركبات: نشر الإعلان أصبح أكثر استقرارًا، مع طلب العلامة والطراز.\n"
         "إصلاحات وتحسينات في الاستقرار."
     ),
     "en": (
-        "New: the Vehicles category. List a car, motorbike, van or spare parts "
-        "with year, mileage, fuel and gearbox, and filter listings by them.\n"
+        "Photos: take them with the camera or pick them from your gallery, with "
+        "faster uploads.\n"
+        "Vehicles: smoother listing steps, and brand and model are now required.\n"
         "Bug fixes and stability improvements."
     ),
 }
