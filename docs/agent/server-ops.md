@@ -1,6 +1,6 @@
 # Server Ops Notes
 
-Updated: 2026-12-24
+Updated: 2026-12-25
 
 Read this for production checks, Supabase self-hosting, Hetzner, web deploy, and logs.
 
@@ -18,6 +18,19 @@ Read this for production checks, Supabase self-hosting, Hetzner, web deploy, and
 3. Run read-only health/log queries first.
 4. Take backup or capture current state before changing production config.
 5. Restart only the minimum required service.
+
+## Reboots
+
+Done on all three servers on 2026-12-25 (app outage 60 s, storage and database under 45 s).
+
+- Server time is Africa/Algiers, so cron times such as 02:40 are Algiers time.
+- Order: database server, storage server, app server. One at a time, check before the next.
+- Before: run `dzmarket-db-backup`; note the public HTTP codes and one product image.
+- After: `systemctl is-system-running` is `running`; on the app server 13 containers are healthy,
+  `caddy` and `cron` are active; on storage `minio` is up (if it is not, `docker start minio`).
+- A few 502 answers during the first seconds of the app server start are expected.
+- Storage: MinIO data is `/data/minio` on the system disk. The 100 GB volume is empty and unmounted
+  since 2026-12-25 (its `fstab` line is commented; copy in `/etc/fstab.before-volume-20261225`).
 
 ## Common Read-Only Checks
 
