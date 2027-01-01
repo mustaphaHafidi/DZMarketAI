@@ -15,7 +15,7 @@ Read this before adding a live table, or when a message does not appear by itsel
 
 ## Rules
 
-- Do not add `notification_events` yet. Up to 1.0.12, `notification_service.dart` shows one phone alert per
+- Do not add `notification_events` yet. Up to 1.0.13, `notification_service.dart` shows one phone alert per
   live row, and the push shows another one. Remove that duplicate in the app first, then wait until most
   phones have the new version.
 - Deletes are not published, because read rules do not apply to them. The app hides rows instead of deleting
