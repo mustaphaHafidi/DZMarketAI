@@ -230,7 +230,6 @@ class L10n {
     'chat.load_error_friendly':
         'Impossible de charger les conversations pour le moment.',
     'chat.login_required': 'Connectez-vous pour voir vos messages',
-    'chat.new_contact': 'Nouveau contact',
     'chat.no_results': 'Aucun resultat',
     'chat.offline_reconnecting': 'Mode hors ligne. Reconnexion en cours...',
     'chat.room.empty': 'Pas encore de messages',
@@ -1325,7 +1324,6 @@ class L10n {
     'chat.load_error': 'خطأ في التحميل',
     'chat.load_error_friendly': 'تعذّر تحميل المحادثات حاليًا.',
     'chat.login_required': 'يرجى تسجيل الدخول لعرض رسائلك',
-    'chat.new_contact': 'جهة اتصال جديدة',
     'chat.no_results': 'لا نتائج',
     'chat.offline_reconnecting':
         'أنت الآن في وضع دون اتصال. جارٍ إعادة الاتصال...',

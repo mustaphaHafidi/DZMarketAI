@@ -10,6 +10,7 @@ import 'package:dzmarket/src/features/listings/condition_label.dart';
 import 'package:dzmarket/src/models/offer.dart';
 import 'package:dzmarket/src/models/product.dart';
 import 'package:dzmarket/src/features/profile/public_profile_page.dart';
+import 'package:dzmarket/src/services/app_error_service.dart';
 import 'package:dzmarket/src/services/chat_repository.dart';
 import 'package:dzmarket/src/services/favorite_service.dart';
 import 'package:dzmarket/src/services/i18n.dart';
@@ -63,6 +64,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   int _webHeroIndex = 0;
   bool? _favoriteOverride;
   bool _favoriteBusy = false;
+  bool _contactBusy = false;
 
   @override
   void initState() {
@@ -324,58 +326,95 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     });
   }
 
-  Future<void> _contactSeller({
-    String? autoMessageKey,
-    Map<String, dynamic>? autoMessagePayload,
-    String? autoMessageDedupeKey,
-  }) async {
+  /// Opens the chat with the seller and never writes in the buyer's name.
+  ///
+  /// Without an existing room the chat opens as a draft: the conversation is
+  /// created when the buyer sends a first message.
+  Future<void> _contactSeller() async {
+    final product = _product;
+    if (product == null || _isOwner || _contactBusy) return;
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) {
+      _redirectGuestToSignIn();
+      return;
+    }
+    _contactBusy = true;
+    String? conversationId;
+    try {
+      final repo = ChatRepository();
+      final exists = await repo.hasConversation(
+        productId: product.id,
+        buyerId: userId,
+        sellerId: product.ownerId,
+      );
+      if (exists) {
+        // Also brings back a room the buyer had deleted from the list.
+        final conversation = await repo.ensureConversation(
+          productId: product.id,
+          buyerId: userId,
+          sellerId: product.ownerId,
+        );
+        conversationId = conversation.id;
+      }
+    } catch (error, stack) {
+      AppErrorService.instance.logError(
+        error,
+        stack,
+        context: 'product_detail.contact',
+      );
+      if (mounted) _showInfoSnack(L10n.tr(context, 'common.load_error'));
+      return;
+    } finally {
+      _contactBusy = false;
+    }
+    if (!mounted) return;
+    _openChat(conversationId);
+  }
+
+  /// Posts the pickup request the buyer has just confirmed, then opens it.
+  Future<void> _requestPickup() async {
     final userId = supabase.auth.currentUser?.id;
     if (_product == null) return;
     if (userId == null) {
       _redirectGuestToSignIn();
       return;
     }
+    const messageKey = 'order.system.pickup_request';
     final repo = ChatRepository();
     final conv = await repo.ensureConversation(
       productId: _product!.id,
       buyerId: userId,
       sellerId: _product!.ownerId,
     );
-    if (!mounted) return;
-    if (autoMessageKey != null && autoMessageKey.trim().isNotEmpty) {
-      final payload = <String, dynamic>{
-        'i18n_key': autoMessageKey,
-        if (autoMessagePayload != null) ...autoMessagePayload,
-      };
-      try {
-        await repo.sendMessage(
-          conv.id,
-          autoMessageKey,
-          type: 'system',
-          payload: payload,
-          dedupeKey:
-              autoMessageDedupeKey ?? 'system:${conv.id}:$autoMessageKey',
-        );
-      } catch (_) {
-        // Best effort only: keep navigation responsive even if the auto-message
-        // cannot be inserted because of a race or a legacy backend signature.
-      }
-    } else {
-      // A chat room must have a first user-visible message. This prevents
-      // contact and valid-offer flows from creating empty rooms.
-      final newContactText = L10n.tr(context, 'chat.new_contact');
-      // Try to send a hello message; ignore duplicate/race errors.
-      try {
-        await repo.sendMessage(conv.id, newContactText);
-      } catch (_) {
-        // If send failed (e.g., blocked), ignore for now; navigation still works.
-      }
+    try {
+      await repo.sendMessage(
+        conv.id,
+        messageKey,
+        type: 'system',
+        payload: const {
+          'i18n_key': messageKey,
+          'delivery_method': 'pickup',
+          'shipping_option': 'pickup',
+        },
+        dedupeKey: 'system:${conv.id}:$messageKey',
+      );
+    } catch (_) {
+      // Best effort only: keep navigation responsive even if the auto-message
+      // cannot be inserted because of a race or a legacy backend signature.
     }
     if (!mounted) return;
+    _openChat(conv.id);
+  }
+
+  void _openChat(String? conversationId) {
+    final product = _product!;
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) =>
-            ChatRoomPage(conversationId: conv.id, productId: _product!.id),
+        builder: (_) => ChatRoomPage(
+          conversationId: conversationId,
+          productId: product.id,
+          sellerId: product.ownerId,
+        ),
       ),
     );
   }
@@ -840,13 +879,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
         price: agreed ?? 0,
       );
       if (!confirmed) return;
-      await _contactSeller(
-        autoMessageKey: 'order.system.pickup_request',
-        autoMessagePayload: const {
-          'delivery_method': 'pickup',
-          'shipping_option': 'pickup',
-        },
-      );
+      await _requestPickup();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(L10n.tr(context, 'order.created.pickup'))),
@@ -1982,7 +2015,6 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
       );
     }
 
-    // ignore: unused_local_variable
     final detailBodyContent = contentShell(
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2091,7 +2123,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             sellerAvatar: _sellerProfile?['avatar_url']?.toString(),
             sellerIsPublic: sellerIsPublic,
             sellerPhone: _product!.contactPhone,
-            onContact: _contactSeller,
+            onContact: isOwner ? null : _contactSeller,
             onViewProfile: viewSellerProfile,
           ),
           const SizedBox(height: 16),
@@ -2178,7 +2210,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
             sellerAvatar: _sellerProfile?['avatar_url']?.toString(),
             sellerIsPublic: sellerIsPublic,
             sellerPhone: _product!.contactPhone,
-            onContact: _contactSeller,
+            onContact: isOwner ? null : _contactSeller,
             onViewProfile: viewSellerProfile,
           ),
           const SizedBox(height: 100),
@@ -2360,148 +2392,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     ),
                   ),
                 ),
-                SliverToBoxAdapter(
-                  child: contentShell(
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _product!.title,
-                          style: Theme.of(context).textTheme.titleLarge
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(
-                              formatter.format(agreedPrice),
-                              style: Theme.of(context).textTheme.headlineMedium,
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: statusColor.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Text(
-                                statusLabel,
-                                style: Theme.of(context).textTheme.labelMedium
-                                    ?.copyWith(
-                                      color: statusColor,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                              ),
-                            ),
-                            if (_acceptedOffer != null)
-                              Chip(
-                                label: Text(L10n.tr(context, 'offer.agreed')),
-                                visualDensity: VisualDensity.compact,
-                              ),
-                            if (isNegotiable)
-                              Chip(
-                                label: Text(
-                                  L10n.tr(
-                                    context,
-                                    'listing.negotiable',
-                                    fallback: 'Prix negociable',
-                                  ),
-                                ),
-                                visualDensity: VisualDensity.compact,
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        if (primaryTags.isNotEmpty)
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              for (final tag in primaryTags)
-                                Chip(label: Text(tag)),
-                            ],
-                          ),
-                        if (allTags.length > primaryTags.length)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: ActionChip(
-                              avatar: const Icon(Icons.tune, size: 16),
-                              label: Text(
-                                L10n.tr(
-                                  context,
-                                  'listing.details',
-                                  fallback: 'Details',
-                                ),
-                              ),
-                              onPressed: () =>
-                                  _showAllTagsSheet(context, allTags),
-                            ),
-                          ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            Chip(
-                              label: Text(
-                                L10n.tr(
-                                  context,
-                                  'listing.detail.stock',
-                                  params: {
-                                    'value': _product!.stockQuantity.toString(),
-                                  },
-                                ),
-                              ),
-                            ),
-                            if (_product!.soldCount > 0)
-                              Chip(
-                                label: Text(
-                                  L10n.tr(
-                                    context,
-                                    'listing.detail.sold',
-                                    params: {
-                                      'value': _product!.soldCount.toString(),
-                                    },
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        _SellerRowFixed(
-                          ownerId: _product!.ownerId,
-                          sellerName: _sellerProfile?['full_name']?.toString(),
-                          sellerAvatar: _sellerProfile?['avatar_url']
-                              ?.toString(),
-                          sellerIsPublic: sellerIsPublic,
-                          onContact: _contactSeller,
-                          onViewProfile: viewSellerProfile,
-                        ),
-                        const SizedBox(height: 16),
-                        Divider(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.outlineVariant.withValues(alpha: 0.6),
-                        ),
-                        const SizedBox(height: 12),
-                        Text(
-                          _product!.description ??
-                              L10n.tr(context, 'listing.no_description'),
-                          textDirection: detectTextDirection(
-                            _product!.description,
-                          ),
-                        ),
-                        const SizedBox(height: 100),
-                      ],
-                    ),
-                    padding: const EdgeInsets.all(16),
-                  ),
-                ),
+                SliverToBoxAdapter(child: detailBodyContent),
               ],
             ),
       bottomNavigationBar: useWideDetailLayout
@@ -2531,7 +2422,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                                   ?.copyWith(fontWeight: FontWeight.w800),
                             ),
                           ),
-                          if (_product!.stockQuantity > 0)
+                          if (!isVehicle && _product!.stockQuantity > 0)
                             Text(
                               L10n.tr(
                                 context,

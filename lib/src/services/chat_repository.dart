@@ -137,16 +137,51 @@ class ChatRepository {
     Map<String, dynamic>? payload,
     String? dedupeKey,
   }) async {
-    if (type == 'text' && text.trim().isNotEmpty) {
-      final moderation = await ModerationService().moderateText(text);
-      if (!moderation.allowed) {
-        final locale =
-            LocaleService.instance.locale.value?.languageCode ?? 'fr';
-        throw FormatException(
-          L10n.trLocale(locale, 'moderation.blocked_message'),
-        );
-      }
-    }
+    if (type == 'text') await _checkTextAllowed(text);
+    return _postMessage(
+      conversationId,
+      text,
+      type: type,
+      payload: payload,
+      dedupeKey: dedupeKey,
+    );
+  }
+
+  /// Starts a product conversation with its first real message.
+  ///
+  /// The room is only created once the text is accepted, so opening the chat
+  /// without writing leaves nothing behind for the seller.
+  Future<String> startConversation({
+    required String productId,
+    required String buyerId,
+    required String sellerId,
+    required String text,
+  }) async {
+    await _checkTextAllowed(text);
+    final conversation = await ensureConversation(
+      productId: productId,
+      buyerId: buyerId,
+      sellerId: sellerId,
+    );
+    await _postMessage(conversation.id, text);
+    return conversation.id;
+  }
+
+  Future<void> _checkTextAllowed(String text) async {
+    if (text.trim().isEmpty) return;
+    final moderation = await ModerationService().moderateText(text);
+    if (moderation.allowed) return;
+    final locale = LocaleService.instance.locale.value?.languageCode ?? 'fr';
+    throw FormatException(L10n.trLocale(locale, 'moderation.blocked_message'));
+  }
+
+  Future<ChatMessage> _postMessage(
+    String conversationId,
+    String text, {
+    String type = 'text',
+    Map<String, dynamic>? payload,
+    String? dedupeKey,
+  }) async {
     try {
       final result = await _client.rpc(
         'send_message',
@@ -204,6 +239,22 @@ class ChatRepository {
         'p_last_message_id': lastMessageId,
       },
     );
+  }
+
+  /// Whether the buyer already has a room with the seller for this product.
+  Future<bool> hasConversation({
+    required String productId,
+    required String buyerId,
+    required String sellerId,
+  }) async {
+    final rows = await _client
+        .from(SupabaseTables.conversations)
+        .select('id')
+        .eq('product_id', productId)
+        .eq('buyer_id', buyerId)
+        .eq('seller_id', sellerId)
+        .limit(1);
+    return rows.isNotEmpty;
   }
 
   /// Ensure a conversation exists for a product/buyer/seller trio.

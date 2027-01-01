@@ -294,6 +294,23 @@ log) → dans ce cas, passer par la voie 1.
 
 ## Journal des changements (plus récent en haut)
 
+### 2027-01-01 - Claude - bouton « Contacter » et numéro du vendeur dans l'app mobile
+
+- Signalé par le fondateur, captures à l'appui. Corrigé dans le code, pas encore publié (prévu en 1.0.13).
+- « Nouveau contact » : le clic créait la conversation et écrivait ce texte à la place de l'acheteur, à chaque clic.
+  94 messages depuis février, 7 vendeurs prévenus sans vrai message. Désormais rien n'est créé avant le premier envoi.
+- Numéro absent : la fiche étroite de l'app avait sa propre copie, oubliée le 22/11 quand le numéro a été ajouté. Elle
+  utilise maintenant le bloc commun. Le site n'affiche jamais cette fiche : les contrôles faits sur le site ne la voyaient pas.
+- 28 conversations d'un vendeur avec lui-même : le bouton est maintenant inactif sur sa propre annonce.
+- Preuve : `test/product_contact_phone_layout_test.dart`, 4 échecs sur l'ancien code, 4 succès sur le nouveau.
+- Versions installées : migration `20270101210000` prête, répétée puis annulée en production, pas appliquée.
+- Essayé sur un Galaxy S21 Ultra (Android 15), app signée construite depuis ce code : numéro et « Appeler » visibles sur
+  la Golf 7 ; deux appuis sur « Contacter » = 0 écriture ; double appui sur Envoyer = 1 conversation et 1 message ;
+  « Contacter » rouvre ensuite la même. Annonce et comptes d'essai supprimés, app d'essai désinstallée.
+- Trouvé pendant l'essai, pas corrigé : la touche retour d'Android ferme l'app depuis une annonce (depuis avril 2026).
+- Le doublon « Nouveau contact » était déjà noté le 2026-10-24, « à vérifier plus tard », et n'avait pas été repris.
+- Non vérifié : un vrai iPhone ; l'appel lui-même (bouton « Appeler » non pressé).
+
 ### 2027-01-01 - Claude - messages affichés en direct
 
 - Décision du fondateur. Migration `20270101150000` appliquée en production : messages, conversations et marques

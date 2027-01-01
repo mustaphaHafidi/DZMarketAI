@@ -5,6 +5,16 @@ Cette fiche ne contient que les constats utiles
 depuis les dernieres releases. Elle ne remplace ni les logs de production ni
 les tests de release.
 
+## 1.0.13 - corrige dans le code le 2027-01-01, pas encore publie
+
+- "Contacter" n'ecrit plus rien a la place de l'acheteur : la conversation se cree au premier
+  message envoye (`startConversation`). Inactif pour le proprietaire de l'annonce.
+- Fiche mobile : numero et bouton "Appeler" affiches, stock masque pour un vehicule. Le web
+  etait bon depuis novembre ; la fiche etroite avait sa propre copie, incomplete et jamais testee.
+- Versions installees : `20270101210000_reject_auto_contact_message.sql`, repetee en production
+  dans une transaction annulee, PAS ENCORE APPLIQUEE. Essai reel sur Galaxy S21 Ultra : bon.
+- A decider : touche retour Android, ferme l'app depuis une annonce (`context.go`, pas de `PopScope`).
+
 ## 1.0.12+55 - 2027-01-01, meme code sur les trois plateformes
 
 - Web en ligne (55) ; Play production versionCode 55 `completed` (diffusion Google a
@@ -15,16 +25,8 @@ les tests de release.
 - A tester sur un vrai telephone : appareil photo iPhone (jamais essaye).
 - Communes : noms arabes toujours absents en base (affichage latin voulu en repli) ;
   il faut un jeu de donnees fourni par le fondateur, ne rien inventer.
-
-### Ancien suivi 1.0.11+52 (preparee le 2026-12-17, web en ligne le 2026-12-17)
-
-- Photos : camera ou galerie (`lib/src/services/photo_picker.dart`), photos
-  reduites par la plateforme avant l'envoi, progression sur le bouton Publier.
-- Points 2, 6 et 12 ci-dessous corriges dans cette version.
-- A tester sur un vrai telephone avant production : camera Android et iPhone,
-  refus de l'autorisation camera, publication de 2 a 5 photos.
-- Limite connue : sur un telephone a court de memoire, Android peut fermer
-  l'app pendant la photo ; la photo et le formulaire sont alors perdus.
+- Limite connue des photos (1.0.11) : a court de memoire, Android peut fermer l'app pendant
+  la photo ; la photo et le formulaire sont alors perdus.
 
 ## Audit vehicules et parite - 2026-12-08
 

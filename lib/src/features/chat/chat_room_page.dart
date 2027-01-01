@@ -30,11 +30,16 @@ class ChatRoomPage extends StatefulWidget {
     super.key,
     required this.conversationId,
     this.productId,
+    this.sellerId,
     this.orderId,
-  });
+  }) : assert(
+         conversationId != null || (productId != null && sellerId != null),
+       );
 
-  final String conversationId;
+  /// Null for a draft: the room is created by the first message sent.
+  final String? conversationId;
   final String? productId;
+  final String? sellerId;
   final String? orderId;
 
   @override
@@ -53,6 +58,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
   bool _offerActionBusy = false;
   String? _offerBusyMessageId;
   bool _isProductNegotiable = true;
+  late String? _conversationId = widget.conversationId;
   String? _buyerId;
   String? _sellerId;
   String? _productId;
@@ -100,11 +106,18 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
   }
 
   Future<void> _loadConversationInfo() async {
+    final conversationId = _conversationId;
+    if (conversationId == null) {
+      _productId = widget.productId;
+      _sellerId = widget.sellerId;
+      _buyerId = supabase.auth.currentUser?.id;
+      return;
+    }
     try {
       final conv = await supabase
           .from('conversations')
           .select('product_id,seller_id,buyer_id,order_id')
-          .eq('id', widget.conversationId)
+          .eq('id', conversationId)
           .maybeSingle();
       if (conv == null) return;
       var resolvedProductId = conv['product_id']?.toString();
@@ -442,6 +455,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
   }
 
   Future<void> _sendMessage() async {
+    if (_sending) return;
     final text = InputSanitizer.sanitizeText(
       _controller.text,
       maxLength: 800,
@@ -450,7 +464,18 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     if (text.isEmpty) return;
     setState(() => _sending = true);
     try {
-      await _repo.sendMessage(widget.conversationId, text);
+      final conversationId = _conversationId;
+      if (conversationId == null) {
+        final created = await _repo.startConversation(
+          productId: _productId!,
+          buyerId: _buyerId!,
+          sellerId: _sellerId!,
+          text: text,
+        );
+        if (mounted) setState(() => _conversationId = created);
+      } else {
+        await _repo.sendMessage(conversationId, text);
+      }
       _controller.clear();
     } catch (e) {
       if (!mounted) return;
@@ -463,10 +488,11 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
   }
 
   Future<void> _markRead(List<ChatMessage> messages) async {
-    if (messages.isEmpty) return;
+    final conversationId = _conversationId;
+    if (conversationId == null || messages.isEmpty) return;
     final last = messages.last;
     try {
-      await _repo.markRead(widget.conversationId, last.id);
+      await _repo.markRead(conversationId, last.id);
     } catch (_) {}
   }
 
@@ -671,7 +697,19 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
           ),
         ),
       );
+      await _openRoomCreatedByOffer();
     }
+  }
+
+  /// An offer made from a draft creates the room on the server.
+  Future<void> _openRoomCreatedByOffer() async {
+    if (_conversationId != null) return;
+    final conversation = await _repo.ensureConversation(
+      productId: _productId!,
+      buyerId: _buyerId!,
+      sellerId: _sellerId!,
+    );
+    if (mounted) setState(() => _conversationId = conversation.id);
   }
 
   Future<Offer?> _lookupOfferById(String offerId) {
@@ -774,8 +812,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
           )
         : null;
     final hidePrimarySystemText =
-        trackingPresentation != null &&
-        isTrackingReminderSystemEvent(i18nKey);
+        trackingPresentation != null && isTrackingReminderSystemEvent(i18nKey);
     final statusText = statusKey != null
         ? L10n.tr(context, statusKey, fallback: status ?? '')
         : status;
@@ -1398,7 +1435,9 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                     offer.id: offer,
                 };
                 return StreamBuilder<List<ChatMessage>>(
-                  stream: _repo.watchMessages(widget.conversationId),
+                  stream: _conversationId == null
+                      ? const Stream<List<ChatMessage>>.empty()
+                      : _repo.watchMessages(_conversationId!),
                   builder: (context, snapshot) {
                     final messages = snapshot.data ?? const [];
                     final latestOfferMessageByOfferId = <String, String>{};
@@ -1414,7 +1453,9 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                     if (snapshot.hasData) {
                       _markRead(messages);
                     }
-                    final lastMessageId = messages.isEmpty ? null : messages.last.id;
+                    final lastMessageId = messages.isEmpty
+                        ? null
+                        : messages.last.id;
                     if (lastMessageId != null &&
                         lastMessageId != _lastRenderedMessageId) {
                       final animate = _lastRenderedMessageId != null;
@@ -1532,6 +1573,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                   Expanded(
                     child: TextField(
                       controller: _controller,
+                      autofocus: widget.conversationId == null,
                       minLines: 1,
                       maxLines: 4,
                       decoration: InputDecoration(
@@ -1562,12 +1604,14 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
   }
 
   Future<void> _forceReload() async {
+    final conversationId = _conversationId;
+    if (conversationId == null) return;
     await _headerFuture;
     try {
       await supabase
           .from('messages')
           .select('id')
-          .eq('conversation_id', widget.conversationId)
+          .eq('conversation_id', conversationId)
           .limit(1);
     } catch (e) {
       AppErrorService.instance.logError(
