@@ -1,6 +1,6 @@
 # QA And Regression Notes
 
-Updated: 2026-11-19
+Updated: 2027-01-01
 
 Read this before changing code or preparing a release.
 
@@ -33,6 +33,9 @@ flutter test test\app_error_service_test.dart --no-test-assets
 
 ## Manual Mobile Checks
 
+- A check on the website proves nothing for the phone listing page: `shouldUseWideDetailLayout` always
+  returns the wide page on web. The narrow page only exists in the app; it is covered by
+  `test/product_contact_phone_layout_test.dart` (phone-sized screen, signed-in buyer, recorded calls).
 - Android USB: install/run intended flavor and verify login, browse, chat, order, push.
 - Vehicle release: select `Vehicules`, confirm the subtype picker is shown,
   check generic parcel/delivery and size filters are absent, then apply and

@@ -294,6 +294,18 @@ log) → dans ce cas, passer par la voie 1.
 
 ## Journal des changements (plus récent en haut)
 
+### 2027-01-01 - Claude - bouton « Contacter » et numéro du vendeur dans l'app mobile
+
+- Signalé par le fondateur, captures à l'appui. Corrigé dans le code, pas encore publié (prévu en 1.0.13).
+- « Nouveau contact » : le clic créait la conversation et écrivait ce texte à la place de l'acheteur, à chaque clic.
+  94 messages depuis février, 7 vendeurs prévenus sans vrai message. Désormais rien n'est créé avant le premier envoi.
+- Numéro absent : la fiche étroite de l'app avait sa propre copie, oubliée le 22/11 quand le numéro a été ajouté. Elle
+  utilise maintenant le bloc commun. Le site n'affiche jamais cette fiche : les contrôles faits sur le site ne la voyaient pas.
+- 28 conversations d'un vendeur avec lui-même : le bouton est maintenant inactif sur sa propre annonce.
+- Preuve : `test/product_contact_phone_layout_test.dart`, 4 échecs sur l'ancien code, 4 succès sur le nouveau.
+- Versions installées : migration `20270101210000` prête, répétée puis annulée en production, pas appliquée.
+- Non vérifié : un vrai téléphone.
+
 ### 2027-01-01 - Claude - messages affichés en direct
 
 - Décision du fondateur. Migration `20270101150000` appliquée en production : messages, conversations et marques
