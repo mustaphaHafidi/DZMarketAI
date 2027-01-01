@@ -15,21 +15,21 @@ BUNDLE_ID = "com.dzmarket.app"
 
 WHATS_NEW = {
     "fr": (
-        "Notifications : les réglages s'ouvrent correctement.\n"
-        "Profil : enregistrement plus rapide et plus fiable, et profils "
-        "vendeurs limités aux annonces disponibles.\n"
+        "Annonces : le numéro du vendeur s'affiche quand il l'a indiqué.\n"
+        "Discussions : « Contacter » ouvre une discussion vide, rien n'est "
+        "envoyé avant votre premier message.\n"
         "Corrections et améliorations de stabilité."
     ),
     "ar": (
-        "الإشعارات: الإعدادات تُفتح بشكل صحيح.\n"
-        "الملف الشخصي: حفظ أسرع وأكثر موثوقية، وصفحات البائعين تعرض الإعلانات "
-        "المتاحة فقط.\n"
+        "الإعلانات: يظهر رقم هاتف البائع إذا أضافه.\n"
+        "المحادثات: زر التواصل يفتح محادثة فارغة، ولا يُرسل أي شيء قبل "
+        "رسالتك الأولى.\n"
         "إصلاحات وتحسينات في الاستقرار."
     ),
     "en": (
-        "Notifications: settings now open correctly.\n"
-        "Profile: faster, more reliable saving, and seller profiles only show "
-        "available listings.\n"
+        "Listings: the seller's phone number is shown when provided.\n"
+        "Chat: Contact opens an empty chat; nothing is sent before your "
+        "first message.\n"
         "Bug fixes and stability improvements."
     ),
 }
@@ -116,6 +116,8 @@ def main():
             "app-store-connect", "builds", "submit-to-app-store", builds[0]["id"],
             "--version-string", version,
             "--release-type", "AFTER_APPROVAL",
+            # Une version plus ancienne encore en attente chez Apple est remplacee.
+            "--cancel-previous-submissions",
             "--app-store-version-localizations", f"@file:{handle.name}",
         ],
         check=True,

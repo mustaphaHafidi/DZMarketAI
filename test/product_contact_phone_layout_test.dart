@@ -10,6 +10,7 @@ import 'package:dzmarket/src/services/translation_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -224,14 +225,15 @@ void main() {
   Future<void> onPhone(
     WidgetTester tester,
     String productId,
-    Future<void> Function() body,
-  ) async {
+    Future<void> Function() body, {
+    Widget? app,
+  }) async {
     tester.view.physicalSize = const Size(411, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.runAsync(() async {
       await tester.pumpWidget(
-        MaterialApp(home: ProductDetailPage(productId: productId)),
+        app ?? MaterialApp(home: ProductDetailPage(productId: productId)),
       );
       await waitFor(tester, text('cta.contact'));
       await body();
@@ -290,6 +292,42 @@ void main() {
       expect(chatCalls(), ['ensure_conversation']);
       expect(_messages, isEmpty);
     });
+  });
+
+  testWidgets('The system Back key returns to the list, one page at a time', (
+    tester,
+  ) async {
+    // Same navigation as the app: the list opens a listing with `go`.
+    final router = GoRouter(
+      initialLocation: '/product/350',
+      routes: [
+        GoRoute(path: '/', builder: (_, _) => const Text('liste')),
+        GoRoute(
+          path: '/product/:id',
+          builder: (_, state) =>
+              ProductDetailPage(productId: state.pathParameters['id']!),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await onPhone(tester, '350', () async {
+      await tester.tap(text('cta.contact'));
+      await waitFor(tester, find.byType(ChatRoomPage));
+      await settle(tester);
+
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await settle(tester);
+      expect(find.byType(ChatRoomPage), findsNothing);
+      expect(find.byType(ProductDetailPage), findsOneWidget);
+
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await settle(tester);
+      expect(find.byType(ProductDetailPage), findsNothing);
+      expect(find.text('liste'), findsOneWidget);
+
+      // Nothing left to go back to: the app may close.
+      expect(await tester.binding.handlePopRoute(), isFalse);
+    }, app: MaterialApp.router(routerConfig: router));
   });
 
   testWidgets('A seller cannot contact themselves', (tester) async {
