@@ -294,6 +294,19 @@ log) → dans ce cas, passer par la voie 1.
 
 ## Journal des changements (plus récent en haut)
 
+### 2027-01-01 - Claude - 1.0.12+55 partout, droits d'accès, serveur à jour
+
+- Base (5 migrations `202701011100xx` à `202701011104xx`, appliquées en production) : règles
+  dans `docs/agent/access-rules.md`. Test 28/28 avant, après, et après redémarrage.
+- App 1.0.12+55 (PR #22) : web en ligne, Play production `completed`, iOS `WAITING_FOR_REVIEW`.
+  Web vérifié dans Chrome avec un compte d'essai sans profil (profil créé, enregistrement en
+  un seul envoi, échec de suppression simulé bien enregistré), compte supprimé ensuite.
+- Serveur d'application : 87 mises à jour dont Docker 29.10, redémarré (39 s de coupure).
+- Surveillance externe toutes les 30 minutes (`surveillance.yml`), alertes Dependabot activées.
+- Retour arrière : base `/opt/supabase/backups/sql-20270101-access-rules/down_*.sql` ;
+  web `/var/www/dzmarket-web.rollback.20270101-113910` (1.0.11+54).
+- Non vérifié : téléphone réel (aucun branché), diffusion Google, réponse d'Apple.
+
 ### 2027-01-01 - Claude - demande de suppression de compte de nouveau acceptée
 
 - La base refusait la demande (colonne absente dans la fonction). Une ligne retirée,

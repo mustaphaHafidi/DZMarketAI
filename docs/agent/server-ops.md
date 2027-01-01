@@ -22,6 +22,9 @@ Read this for production checks, Supabase self-hosting, Hetzner, web deploy, and
 ## Reboots
 
 Done on all three servers on 2026-12-25 (app outage 60 s, storage and database under 45 s).
+App server again on 2027-01-01 with all updates, Docker 29.10 included (39 s; quietest: 04h-06h, then 12h).
+Docker goes second, alone: hold its packages, upgrade the rest, check, then Docker, check, then reboot.
+Previous Docker versions: `/opt/supabase/backups/docker-versions-before-20270101.txt`.
 
 - Server time is Africa/Algiers, so cron times such as 02:40 are Algiers time.
 - Order: database server, storage server, app server. One at a time, check before the next.
@@ -31,6 +34,12 @@ Done on all three servers on 2026-12-25 (app outage 60 s, storage and database u
 - A few 502 answers during the first seconds of the app server start are expected.
 - Storage: MinIO data is `/data/minio` on the system disk. The 100 GB volume is empty and unmounted
   since 2026-12-25 (its `fstab` line is commented; copy in `/etc/fstab.before-volume-20261225`).
+
+## External Monitoring
+
+- `.github/workflows/surveillance.yml`, every 30 minutes from GitHub: site, sign-in, database, one photo,
+  certificates. Four tries over 3 minutes, then the run fails and GitHub e-mails the author of the file.
+- GitHub stops scheduled runs of a public repository after 60 days without activity: re-enable it in Actions.
 
 ## Common Read-Only Checks
 

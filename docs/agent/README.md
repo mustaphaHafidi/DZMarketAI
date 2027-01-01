@@ -1,6 +1,6 @@
 # DZMarket Agent Notes
 
-Updated: 2026-12-10
+Updated: 2027-01-01
 
 Purpose: keep future agent context small. Read only the file that matches the task.
 
@@ -23,6 +23,7 @@ Docs limits: one topic per file, 100 lines max, lines 150 chars max, `Updated:` 
 - Hetzner, Supabase stack, prod logs, web deploy: read `server-ops.md`.
 - Web build artifacts, pre-deploy gate and web guard-rails: read `web-release.md`.
 - SQL, RPC, schema, migrations, RLS: read `db-and-migrations.md`.
+- Who can read or write what, file limits, API error log: read `access-rules.md`.
 - Tests, USB checks, regression safety: read `qa-regression.md`.
 - Vehicle category, structured fields and release acceptance: read `vehicle-release.md`.
 - Recent bugs and release cautions: read `known-issues.md`.
