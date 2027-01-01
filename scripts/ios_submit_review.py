@@ -15,21 +15,21 @@ BUNDLE_ID = "com.dzmarket.app"
 
 WHATS_NEW = {
     "fr": (
-        "Photos : prenez-les avec l'appareil photo ou choisissez-les dans la "
-        "galerie, avec un envoi plus rapide.\n"
-        "Véhicules : publication d'annonce plus stable, avec la marque et le "
-        "modèle désormais demandés.\n"
+        "Notifications : les réglages s'ouvrent correctement.\n"
+        "Profil : enregistrement plus rapide et plus fiable, et profils "
+        "vendeurs limités aux annonces disponibles.\n"
         "Corrections et améliorations de stabilité."
     ),
     "ar": (
-        "الصور: التقطها بالكاميرا أو اخترها من المعرض، مع رفع أسرع.\n"
-        "المركبات: نشر الإعلان أصبح أكثر استقرارًا، مع طلب العلامة والطراز.\n"
+        "الإشعارات: الإعدادات تُفتح بشكل صحيح.\n"
+        "الملف الشخصي: حفظ أسرع وأكثر موثوقية، وصفحات البائعين تعرض الإعلانات "
+        "المتاحة فقط.\n"
         "إصلاحات وتحسينات في الاستقرار."
     ),
     "en": (
-        "Photos: take them with the camera or pick them from your gallery, with "
-        "faster uploads.\n"
-        "Vehicles: smoother listing steps, and brand and model are now required.\n"
+        "Notifications: settings now open correctly.\n"
+        "Profile: faster, more reliable saving, and seller profiles only show "
+        "available listings.\n"
         "Bug fixes and stability improvements."
     ),
 }

@@ -181,7 +181,6 @@ class _ProfilePageState extends State<ProfilePage> {
         maxLength: 240,
         allowNewlines: true,
       );
-      final lang = InputSanitizer.sanitizeOptionalText(_lang, maxLength: 8);
       await AuthService.instance.updateProfile(
         id: user.id,
         fullName: fullName,
@@ -194,7 +193,6 @@ class _ProfilePageState extends State<ProfilePage> {
         locationLng: _lng,
         bio: bio,
         isPublic: _isPublic,
-        lang: lang,
         isSeller: _isSeller,
       );
       await LocaleService.instance.setLocale(_lang);
@@ -916,7 +914,8 @@ class _ProfilePageState extends State<ProfilePage> {
       await AuthService.instance.signOut();
       if (!mounted) return;
       context.go('/sign-in');
-    } catch (e) {
+    } catch (e, stackTrace) {
+      _logProfileError(e, stackTrace, contextTag: 'profile.delete_account');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -1588,7 +1587,10 @@ class _ProfilePageState extends State<ProfilePage> {
                               style: Theme.of(context).textTheme.bodyLarge,
                               decoration: InputDecoration(
                                 labelText: L10n.tr(context, 'profile.phone'),
-                                hintText: L10n.tr(context, 'profile.phone_hint'),
+                                hintText: L10n.tr(
+                                  context,
+                                  'profile.phone_hint',
+                                ),
                                 prefixIcon: const Icon(Icons.phone_outlined),
                               ),
                             ),

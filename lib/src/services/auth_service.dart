@@ -524,9 +524,7 @@ class AuthService {
     double? locationLng,
     String? bio,
     bool? isPublic,
-    String? lang,
     bool? isSeller,
-    Map<String, dynamic>? preferences,
   }) async {
     final safeId = InputSanitizer.sanitizeId(id, maxLength: 64);
     final payload = <String, dynamic>{
@@ -553,7 +551,6 @@ class AuthService {
       maxLength: 240,
       allowNewlines: true,
     );
-    final safeLang = InputSanitizer.sanitizeOptionalText(lang, maxLength: 8);
     if (safeFullName != null) payload['full_name'] = safeFullName;
     if (avatarTouched || safeAvatar != null) payload['avatar_url'] = safeAvatar;
     if (safePhone != null) payload['phone'] = safePhone;
@@ -563,9 +560,7 @@ class AuthService {
     if (locationLng != null) payload['location_lng'] = locationLng;
     if (safeBio != null) payload['bio'] = safeBio;
     if (isPublic != null) payload['is_public'] = isPublic;
-    if (safeLang != null) payload['lang'] = safeLang;
     if (isSeller != null) payload['is_seller'] = isSeller;
-    if (preferences != null) payload['preferences'] = preferences;
     if (payload.length == 1) return; // only id present
     Future<bool> attemptUpdate(Map<String, dynamic> data) async {
       if (data.length <= 1) return true; // only id
@@ -600,19 +595,16 @@ class AuthService {
     try {
       await attempt(Map<String, dynamic>.from(payload));
     } on PostgrestException catch (e) {
-      // If schema cache misses optional columns (is_seller, lang, daira...), retry without them.
+      // If schema cache misses optional columns (is_seller, daira...), retry without them.
       final fallback = Map<String, dynamic>.from(payload);
       if (e.message.contains('is_seller')) fallback.remove('is_seller');
-      if (e.message.contains('lang')) fallback.remove('lang');
       if (e.message.contains('daira')) fallback.remove('daira');
       if (e.message.contains('location_lat')) fallback.remove('location_lat');
       if (e.message.contains('location_lng')) fallback.remove('location_lng');
-      if (e.message.contains('preferences')) fallback.remove('preferences');
       await attempt(fallback);
     } catch (_) {
-      // last resort: try without lang
-      final fallback = Map<String, dynamic>.from(payload)..remove('lang');
-      await attempt(fallback);
+      // Anything else (mostly the network): one more try.
+      await attempt(Map<String, dynamic>.from(payload));
     }
   }
 
@@ -629,22 +621,22 @@ class AuthService {
 
     await RateLimiter.instance.run(
       'profiles.ensure.insert',
-      () => supabase.from('profiles').insert({
-        'id': user.id,
-        'email': user.email ?? '',
-        'full_name': user.userMetadata?['full_name'] as String?,
-        'phone': user.userMetadata?['phone'] as String?,
-        'is_public': true,
-        'lang': LocaleService.instance.locale.value?.languageCode ?? 'fr',
-        'role': 'buyer',
-        'is_seller': false,
-        'daira': null,
-        'location_lat': null,
-        'location_lng': null,
-        'preferences': <String, dynamic>{},
-      }),
+      () => supabase.from('profiles').insert(newProfileRow(user)),
     );
   }
+
+  /// First profile row of an account. Only real columns of `profiles`: one
+  /// unknown name makes the API refuse the whole row (no lang, no preferences).
+  @visibleForTesting
+  static Map<String, dynamic> newProfileRow(User user) => {
+    'id': user.id,
+    'email': user.email ?? '',
+    'full_name': user.userMetadata?['full_name'] as String?,
+    'phone': user.userMetadata?['phone'] as String?,
+    'is_public': true,
+    'role': 'buyer',
+    'is_seller': false,
+  };
 
   /// Public helper to ensure profile row exists (used by UI when missing).
   Future<void> ensureProfilePublic(User user) => _ensureProfile(user);
@@ -653,28 +645,7 @@ class AuthService {
   Future<void> ensureProfileExists() async {
     final user = supabase.auth.currentUser;
     if (user == null) return;
-    // Avoid overriding existing seller flag: only insert if missing.
-    final existing = await RateLimiter.instance.run(
-      'profiles.exists.select',
-      () => supabase
-          .from('profiles')
-          .select('id')
-          .eq('id', user.id)
-          .maybeSingle(),
-    );
-    if (existing != null) return;
-    await RateLimiter.instance.run(
-      'profiles.exists.insert',
-      () => supabase.from('profiles').insert({
-        'id': user.id,
-        'email': user.email ?? '',
-        'full_name': user.userMetadata?['full_name'] as String?,
-        'role': 'buyer',
-        'is_public': true,
-        'is_seller': false,
-        'lang': LocaleService.instance.locale.value?.languageCode ?? 'fr',
-      }),
-    );
+    await _ensureProfile(user);
   }
 
   Future<Profile?> _applyProfileLocale(Profile? profile) async {
