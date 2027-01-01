@@ -1,0 +1,48 @@
+name: Surveillance du site
+
+# Vue de l'exterieur, sans secret : site, API, base, photos et certificats.
+# Un echec envoie un e-mail GitHub au dernier auteur de ce fichier.
+# GitHub coupe les taches planifiees d'un depot public sans activite depuis 60 jours.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: surveillance
+  cancel-in-progress: true
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Site, API, base, photos et certificats
+        run: |
+          get() { curl -sS -m 20 --fail "$@"; }
+          check() {
+            set -e
+            get https://app.dzmarket.pro/version.json | jq -e .version > /dev/null || { echo "site app : KO"; return 1; }
+            get -o /dev/null https://www.dzmarket.pro/ || { echo "site www : KO"; return 1; }
+            # Public key, served to every visitor by the site itself.
+            config=$(get https://app.dzmarket.pro/config.json)
+            api=$(jq -r .supabaseUrl <<< "${config#$'\xef\xbb\xbf'}")
+            key=$(jq -r .supabaseAnonKey <<< "${config#$'\xef\xbb\xbf'}")
+            get -o /dev/null -H "apikey: $key" "$api/auth/v1/health" || { echo "connexion : KO"; return 1; }
+            photo=$(get -H "apikey: $key" "$api/rest/v1/products?select=image_url&moderation_status=eq.approved&is_archived=eq.false&image_url=not.is.null&order=created_at.desc&limit=1" | jq -er '.[0].image_url') || { echo "base : KO"; return 1; }
+            get -o /dev/null -w '%{content_type}' "$photo" | grep -q '^image/' || { echo "photos : KO"; return 1; }
+            for host in app.dzmarket.pro www.dzmarket.pro api.dzmarket.pro; do
+              openssl s_client -connect "$host:443" -servername "$host" < /dev/null 2> /dev/null \
+                | openssl x509 -noout -checkend $((10 * 86400)) > /dev/null || { echo "certificat $host : expire sous 10 jours"; return 1; }
+            done
+            echo "tout repond"
+          }
+          # Four tries over about three minutes: a restart must not raise an alert.
+          for try in 1 2 3 4; do
+            if (check); then exit 0; fi
+            echo "essai $try en echec"
+            [ "$try" = 4 ] || sleep 60
+          done
+          exit 1

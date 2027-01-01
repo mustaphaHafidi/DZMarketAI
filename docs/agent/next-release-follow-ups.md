@@ -1,18 +1,18 @@
 # DZMarket - Suivi prochaine version
 
-Updated: 2026-12-17
-Mis a jour : 2026-12-17. Cette fiche ne contient que les constats utiles
+Updated: 2027-01-01
+Cette fiche ne contient que les constats utiles
 depuis les dernieres releases. Elle ne remplace ni les logs de production ni
 les tests de release.
 
-## 1.0.11+53 - preparee le 2026-12-18 (inclut le contenu du 1.0.11+52, web seulement)
+## 1.0.12+55 - 2027-01-01, meme code sur les trois plateformes
 
-- Etat des plateformes le 2026-12-18 : web en ligne (53) ; Play production versionCode 53
-  (statut `completed`, diffusion Google non verifiee) ; iOS : build Codemagic termine
-  et distribution App Store Connect « finished » ; traitement TestFlight a confirmer.
-
-- Le build 52 n'a jamais ete envoye a Play ni a App Store Connect : Android et iOS
-  passent de 51 a 53. Les points ci-dessous valent pour 53.
+- Web en ligne (55) ; Play production versionCode 55 `completed` (diffusion Google a
+  verifier) ; iOS envoye a la revue Apple (`WAITING_FOR_REVIEW`, sortie automatique).
+- Contenu : profil sans champ absent de la base, creation du profil manquant a la
+  connexion, echec de suppression de compte dans `app_errors` ; les mobiles recoivent
+  aussi le panneau des notifications et le filtre du profil public (web depuis decembre).
+- A tester sur un vrai telephone : appareil photo iPhone (jamais essaye).
 - Communes : noms arabes toujours absents en base (affichage latin voulu en repli) ;
   il faut un jeu de donnees fourni par le fondateur, ne rien inventer.
 
@@ -65,11 +65,9 @@ se multiplient sur une meme journee.
 6. FAIT en 1.0.11 : `mounted` avant `setState` dans les 3 `catch` de
    `_signIn()` (trace prod : `sign_in_page.dart:121`). Reste : ne pas faire
    echouer une connexion reussie si la lecture du profil echoue (`signIn`).
-7. `profiles` n'a ni `lang` ni `preferences` : langue et preferences ne sont
-   pas gardees cote serveur, et la creation d'un profil par l'app envoie ces
-   champs. Quelques comptes sont sans profil. Migration soumise a l'accord du
-   fondateur ; colonnes nullables sans defaut, car les versions installees
-   appliquent deja `lang` des qu'il existe.
+7. FAIT en 1.0.12 : l'app n'envoie plus `lang` ni `preferences` (absents de
+   `profiles`). La langue reste gardee sur l'appareil seulement. Si la colonne est
+   ajoutee un jour : nullable, sans defaut, les versions installees l'appliquent.
 8. FAIT le 2026-12-24 (`job-runner`, serveur) : le suivi ecrit seulement
    `status` et `tracking_number` de `shipments`, ignore les commandes annulees
    ou livrees, utilise l'adresse Ecotrack du vendeur et attend 1 h apres des
@@ -79,7 +77,8 @@ se multiplient sur une meme journee.
    prouvee, a confirmer avant tout correctif.
 10. `job-runner` : environ 2 700 appels `post_order_event` par heure sans
     effet, et une requete `events` en 400 chaque minute (repli correct).
-11. Websocket temps reel : reponses 400, cause non examinee.
+11. CLOS le 2027-01-01 : les 400 du websocket viennent du reseau du telephone, qui
+   retire l'en-tete `Upgrade` (reproduit : meme reponse de 62 octets). Rien a corriger.
 12. FAIT en 1.0.11 : `app_version` dans le contexte de `app_errors` (constante
     `lib/src/app_version.dart`, alignee sur pubspec par un test) ; heure locale.
 
