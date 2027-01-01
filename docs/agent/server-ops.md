@@ -32,6 +32,8 @@ Previous Docker versions: `/opt/supabase/backups/docker-versions-before-20270101
 - After: `systemctl is-system-running` is `running`; on the app server 13 containers are healthy,
   `caddy` and `cron` are active; on storage `minio` is up (if it is not, `docker start minio`).
 - A few 502 answers during the first seconds of the app server start are expected.
+- Last done 2027-01-01, all three (kernel 6.8.0-163, 0 update left). Outage seen from outside: app server
+  39 s, storage about 30 s without photos (plus a blip while Docker updates), database server none.
 - Storage: MinIO data is `/data/minio` on the system disk. The 100 GB volume is empty and unmounted
   since 2026-12-25 (its `fstab` line is commented; copy in `/etc/fstab.before-volume-20261225`).
 

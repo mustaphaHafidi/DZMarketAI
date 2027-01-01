@@ -305,6 +305,8 @@ log) → dans ce cas, passer par la voie 1.
 - Surveillance externe toutes les 30 minutes (`surveillance.yml`), alertes Dependabot activées.
 - Troisième copie des sauvegardes, hors Hetzner, chaque jour sur le PC (`copie-pc.ps1`) : empreinte
   identique au serveur, 79 tables lisibles, 1073 photos sur 1073.
+- Serveurs de base (79 mises à jour) et de stockage (89) redémarrés : photos coupées environ 30 s, 1105 fichiers
+  intacts, envoi d'une photo d'essai réussi puis effacé.
 - Retour arrière : base `/opt/supabase/backups/sql-20270101-access-rules/down_*.sql` ;
   web `/var/www/dzmarket-web.rollback.20270101-113910` (1.0.11+54).
 - Non vérifié : téléphone réel (aucun branché), diffusion Google, réponse d'Apple.
