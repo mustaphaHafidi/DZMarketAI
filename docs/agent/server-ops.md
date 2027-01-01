@@ -1,6 +1,6 @@
 # Server Ops Notes
 
-Updated: 2026-12-25
+Updated: 2027-01-01
 
 Read this for production checks, Supabase self-hosting, Hetzner, web deploy, and logs.
 
@@ -154,10 +154,4 @@ Check whether the problem is token registration or FCM/APNs delivery:
 
 ## Logs and disk
 
-- Container logs rotate via `/etc/logrotate.d/docker-containers` (250 MB, 10 files, copytruncate),
-  since 2026-12-24. Earlier logs: `/opt/supabase/backups/container-logs-20261224/` (compressed).
-- `docker system df` does not show what fills the disk: check the DB volume and database sizes.
-  The `_supabase` database (analytics logs, no retention) was 37 GB of 58 GB on 2026-12-24.
-- Truncating analytics tables deletes log history for good: ask the founder first.
-- 2026-12-24: the API gateway log table was emptied (now 32 % disk used). Archive, restorable with
-  `pg_restore --data-only`: bucket `dzm-log-archives`, `api-gateway-logs-20261224.dump`.
+- Container logs, technical logs (30 days), archives and disk checks: read `server-logs.md`.

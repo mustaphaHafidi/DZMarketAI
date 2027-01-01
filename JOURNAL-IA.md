@@ -294,6 +294,15 @@ log) → dans ce cas, passer par la voie 1.
 
 ## Journal des changements (plus récent en haut)
 
+### 2027-01-01 - Claude - journaux techniques limités à 30 jours
+
+- Décision du fondateur. Tâche de nuit à 03h10 (`infra/hetzner/logs/`), règles dans `docs/agent/server-logs.md`.
+- Premier passage par le planificateur : 2 039 292 lignes archivées (bucket privé, 135 Mo), puis tout ce qui dépassait
+  30 jours effacé ; 414 080 lignes récentes gardées. Le premier essai s'est arrêté seul : la règle d'arrêt comptait
+  aussi la connexion du service de journaux, toujours en retard. Corrigé et testé en base jetable.
+- Six adresses publiques contrôlées 60 fois pendant le premier passage : aucune coupure.
+- Constat à traiter : aucune table n'est diffusée en direct (point 13 de `next-release-follow-ups.md`).
+- Non vérifié : le premier passage de nuit automatique (02/01 à 03h10).
 ### 2027-01-01 - Claude - 1.0.12+55 partout, droits d'accès, serveur à jour
 
 - Base (5 migrations `202701011100xx` à `202701011104xx`, appliquées en production) : règles

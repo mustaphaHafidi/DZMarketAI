@@ -1,0 +1,4 @@
+# Installed on the app server as /etc/cron.d/dzmarket-log-retention (server time, after the 02:40 backup).
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+10 3 * * * root /usr/local/bin/dzmarket-log-retention >> /var/log/dzmarket-log-retention.log 2>&1

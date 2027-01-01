@@ -73,14 +73,19 @@ se multiplient sur une meme journee.
    ou livrees, utilise l'adresse Ecotrack du vendeur et attend 1 h apres des
    cles refusees. Reste : prevenir le vendeur, et verifier la reconnaissance
    des statuts (recherche de mots) sur une vraie reponse transporteur.
-9. Erreurs 504 sur des requetes profil (7, 2 utilisateurs) : origine non
-   prouvee, a confirmer avant tout correctif.
+9. Erreurs 504 (corps vide) : celle du 2027-01-01 12:29 n'existe pas dans les journaux
+   de la passerelle, qui n'a rendu aucun 504 en 2 h. Elle vient du reseau du telephone,
+   dans la meme rafale que le point 11. Les 7 anciennes : non verifiees.
 10. `job-runner` : environ 2 700 appels `post_order_event` par heure sans
     effet, et une requete `events` en 400 chaque minute (repli correct).
 11. CLOS le 2027-01-01 : les 400 du websocket viennent du reseau du telephone, qui
    retire l'en-tete `Upgrade` (reproduit : meme reponse de 62 octets). Rien a corriger.
 12. FAIT en 1.0.11 : `app_version` dans le contexte de `app_errors` (constante
     `lib/src/app_version.dart`, alignee sur pubspec par un test) ; heure locale.
+13. Direct : la publication `supabase_realtime` ne contient aucune table (deja vrai dans la
+    sauvegarde du 2026-12-08). Les `.stream()` (messages, conversations, notifications) chargent
+    une fois puis l'abonnement est refuse ; erreur masquee par `app_error_service`. A corriger
+    cote serveur (ajout des tables, apres test des droits de lecture avec deux comptes).
 
 ## Archives (deplaces tels quels, a lire seulement si la tache les concerne)
 
