@@ -12,7 +12,8 @@ les tests de release.
 - Fiche mobile : numero et bouton "Appeler" affiches, stock masque pour un vehicule. Le web
   etait bon depuis novembre ; la fiche etroite avait sa propre copie, incomplete et jamais testee.
 - Versions installees : `20270101210000_reject_auto_contact_message.sql`, repetee en production
-  dans une transaction annulee, PAS ENCORE APPLIQUEE.
+  dans une transaction annulee, PAS ENCORE APPLIQUEE. Essai reel sur Galaxy S21 Ultra : bon.
+- A decider : touche retour Android, ferme l'app depuis une annonce (`context.go`, pas de `PopScope`).
 
 ## 1.0.12+55 - 2027-01-01, meme code sur les trois plateformes
 

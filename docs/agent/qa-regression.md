@@ -36,6 +36,8 @@ flutter test test\app_error_service_test.dart --no-test-assets
 - A check on the website proves nothing for the phone listing page: `shouldUseWideDetailLayout` always
   returns the wide page on web. The narrow page only exists in the app; it is covered by
   `test/product_contact_phone_layout_test.dart` (phone-sized screen, signed-in buyer, recorded calls).
+- On Android, also press the system Back key on each opened page: it must return to the previous page,
+  not leave the app (the on-screen arrow uses a different code path).
 - Android USB: install/run intended flavor and verify login, browse, chat, order, push.
 - Vehicle release: select `Vehicules`, confirm the subtype picker is shown,
   check generic parcel/delivery and size filters are absent, then apply and

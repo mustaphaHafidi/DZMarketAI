@@ -304,7 +304,12 @@ log) → dans ce cas, passer par la voie 1.
 - 28 conversations d'un vendeur avec lui-même : le bouton est maintenant inactif sur sa propre annonce.
 - Preuve : `test/product_contact_phone_layout_test.dart`, 4 échecs sur l'ancien code, 4 succès sur le nouveau.
 - Versions installées : migration `20270101210000` prête, répétée puis annulée en production, pas appliquée.
-- Non vérifié : un vrai téléphone.
+- Essayé sur un Galaxy S21 Ultra (Android 15), app signée construite depuis ce code : numéro et « Appeler » visibles sur
+  la Golf 7 ; deux appuis sur « Contacter » = 0 écriture ; double appui sur Envoyer = 1 conversation et 1 message ;
+  « Contacter » rouvre ensuite la même. Annonce et comptes d'essai supprimés, app d'essai désinstallée.
+- Trouvé pendant l'essai, pas corrigé : la touche retour d'Android ferme l'app depuis une annonce (depuis avril 2026).
+- Le doublon « Nouveau contact » était déjà noté le 2026-10-24, « à vérifier plus tard », et n'avait pas été repris.
+- Non vérifié : un vrai iPhone ; l'appel lui-même (bouton « Appeler » non pressé).
 
 ### 2027-01-01 - Claude - messages affichés en direct
 
