@@ -294,20 +294,33 @@ log) → dans ce cas, passer par la voie 1.
 
 ## Journal des changements (plus récent en haut)
 
+### 2027-01-01 - Claude - version 1.0.13+56 publiée
+
+- Accord du fondateur. Site en ligne (21 h 46) ; Google Play production `completed` ; iOS en attente de la revue
+  Apple (`WAITING_FOR_REVIEW`), à la place de la 1.0.12 jamais sortie.
+- Touche retour d'Android : revenait au bureau depuis une annonce, ramène maintenant à la liste. Test ajouté, qui
+  échoue sur l'ancien code ; essayé sur un Galaxy S21 Ultra (deux annonces, photo plein écran, démarrage à froid).
+- Migration `20270101210000` appliquée : les versions déjà installées ne peuvent plus envoyer « Nouveau contact ».
+  Test en production annulé à la fin : 2 refus, 4 messages normaux acceptés ; 702 messages avant et après.
+- Site vérifié sur grand et petit écran sans compte : numéro affiché, retour du navigateur, aucune erreur.
+- Retour arrière : base `/opt/supabase/backups/sql-20270101-auto-contact/down.sql` ; site
+  `/var/www/dzmarket-web.rollback.20270101-214601` (1.0.12+55).
+- Non vérifié : un vrai iPhone ; la diffusion par Google ; la réponse d'Apple.
+
 ### 2027-01-01 - Claude - bouton « Contacter » et numéro du vendeur dans l'app mobile
 
-- Signalé par le fondateur, captures à l'appui. Corrigé dans le code, pas encore publié (prévu en 1.0.13).
+- Signalé par le fondateur, captures à l'appui. Publié le jour même en 1.0.13.
 - « Nouveau contact » : le clic créait la conversation et écrivait ce texte à la place de l'acheteur, à chaque clic.
   94 messages depuis février, 7 vendeurs prévenus sans vrai message. Désormais rien n'est créé avant le premier envoi.
 - Numéro absent : la fiche étroite de l'app avait sa propre copie, oubliée le 22/11 quand le numéro a été ajouté. Elle
   utilise maintenant le bloc commun. Le site n'affiche jamais cette fiche : les contrôles faits sur le site ne la voyaient pas.
 - 28 conversations d'un vendeur avec lui-même : le bouton est maintenant inactif sur sa propre annonce.
 - Preuve : `test/product_contact_phone_layout_test.dart`, 4 échecs sur l'ancien code, 4 succès sur le nouveau.
-- Versions installées : migration `20270101210000` prête, répétée puis annulée en production, pas appliquée.
+- Versions installées : migration `20270101210000`, répétée puis annulée en production avant d'être appliquée.
 - Essayé sur un Galaxy S21 Ultra (Android 15), app signée construite depuis ce code : numéro et « Appeler » visibles sur
   la Golf 7 ; deux appuis sur « Contacter » = 0 écriture ; double appui sur Envoyer = 1 conversation et 1 message ;
   « Contacter » rouvre ensuite la même. Annonce et comptes d'essai supprimés, app d'essai désinstallée.
-- Trouvé pendant l'essai, pas corrigé : la touche retour d'Android ferme l'app depuis une annonce (depuis avril 2026).
+- Trouvé pendant l'essai, corrigé ensuite : la touche retour d'Android fermait l'app depuis une annonce (depuis avril 2026).
 - Le doublon « Nouveau contact » était déjà noté le 2026-10-24, « à vérifier plus tard », et n'avait pas été repris.
 - Non vérifié : un vrai iPhone ; l'appel lui-même (bouton « Appeler » non pressé).
 

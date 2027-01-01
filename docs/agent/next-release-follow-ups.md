@@ -5,20 +5,19 @@ Cette fiche ne contient que les constats utiles
 depuis les dernieres releases. Elle ne remplace ni les logs de production ni
 les tests de release.
 
-## 1.0.13 - corrige dans le code le 2027-01-01, pas encore publie
+## 1.0.13+56 - 2027-01-01, meme code sur les trois plateformes
 
+- Web en ligne (56) ; Play production versionCode 56 `completed` ; iOS `WAITING_FOR_REVIEW` (remplace la 1.0.12).
 - "Contacter" n'ecrit plus rien a la place de l'acheteur : la conversation se cree au premier
   message envoye (`startConversation`). Inactif pour le proprietaire de l'annonce.
 - Fiche mobile : numero et bouton "Appeler" affiches, stock masque pour un vehicule. Le web
   etait bon depuis novembre ; la fiche etroite avait sa propre copie, incomplete et jamais testee.
-- Versions installees : `20270101210000_reject_auto_contact_message.sql`, repetee en production
-  dans une transaction annulee, PAS ENCORE APPLIQUEE. Essai reel sur Galaxy S21 Ultra : bon.
-- A decider : touche retour Android, ferme l'app depuis une annonce (`context.go`, pas de `PopScope`).
+- Versions installees : `20270101210000_reject_auto_contact_message.sql`, APPLIQUEE en production.
+- Touche retour Android : revient a la liste (`PopScope`), ne ferme plus l'app depuis une annonce.
+- Essaye sur un Galaxy S21 Ultra. Non verifie : un vrai iPhone.
 
-## 1.0.12+55 - 2027-01-01, meme code sur les trois plateformes
+## 1.0.12+55 - 2027-01-01, remplacee le meme jour par la 1.0.13
 
-- Web en ligne (55) ; Play production versionCode 55 `completed` (diffusion Google a
-  verifier) ; iOS envoye a la revue Apple (`WAITING_FOR_REVIEW`, sortie automatique).
 - Contenu : profil sans champ absent de la base, creation du profil manquant a la
   connexion, echec de suppression de compte dans `app_errors` ; les mobiles recoivent
   aussi le panneau des notifications et le filtre du profil public (web depuis decembre).
@@ -85,7 +84,7 @@ se multiplient sur une meme journee.
 12. FAIT en 1.0.11 : `app_version` dans le contexte de `app_errors` (constante
     `lib/src/app_version.dart`, alignee sur pubspec par un test) ; heure locale.
 13. FAIT le 2027-01-01 (serveur) : messages, conversations et marques de lecture en direct,
-    sans nouvelle version (`realtime.md`). Reste pour la 1.0.13 : les notifications. Retirer
+    sans nouvelle version (`realtime.md`). Reste (pas fait en 1.0.13) : les notifications. Retirer
     d'abord l'alerte locale de `notification_service.dart`, qui ferait doublon avec le push.
 
 ## Archives (deplaces tels quels, a lire seulement si la tache les concerne)
