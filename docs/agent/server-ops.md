@@ -63,6 +63,10 @@ Previous Docker versions: `/opt/supabase/backups/docker-versions-before-20270101
 - Alert (tested 2026-12-24): at 03:40, `dzmarket-db-backup check` adds one row to
   `app_errors` (admin error list, code `db_backup_missing`) when no full run succeeded
   for 26 h. It does not cover a dead cron service or server: check the log then.
+- Third copy, outside Hetzner, since 2027-01-01: scheduled task `DZMarket copie sauvegarde` on
+  the founder's PC, 12:30 daily, folder `C:\dzm-backups` (source `infra/hetzner/backup/copie-pc.ps1`,
+  log `copie.log`). Database: 14 copies, encrypted for that Windows account only, hash checked.
+  Listing and profile photos: weekly. Read one back: `copie-pc.ps1 -Restore <file> -Out <file>`.
 
 ## Edge Function Smoke Test
 

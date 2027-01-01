@@ -303,6 +303,8 @@ log) → dans ce cas, passer par la voie 1.
   un seul envoi, échec de suppression simulé bien enregistré), compte supprimé ensuite.
 - Serveur d'application : 87 mises à jour dont Docker 29.10, redémarré (39 s de coupure).
 - Surveillance externe toutes les 30 minutes (`surveillance.yml`), alertes Dependabot activées.
+- Troisième copie des sauvegardes, hors Hetzner, chaque jour sur le PC (`copie-pc.ps1`) : empreinte
+  identique au serveur, 79 tables lisibles, 1073 photos sur 1073.
 - Retour arrière : base `/opt/supabase/backups/sql-20270101-access-rules/down_*.sql` ;
   web `/var/www/dzmarket-web.rollback.20270101-113910` (1.0.11+54).
 - Non vérifié : téléphone réel (aucun branché), diffusion Google, réponse d'Apple.
