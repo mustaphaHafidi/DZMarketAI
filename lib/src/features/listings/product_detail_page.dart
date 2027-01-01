@@ -1680,8 +1680,20 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     );
   }
 
+  /// Opened with `context.go`, the listing is the only page in the stack: without
+  /// this, the Android Back key closes the app instead of doing what the arrow does.
   @override
   Widget build(BuildContext context) {
+    return PopScope<Object?>(
+      canPop: !(ModalRoute.of(context)?.isFirst ?? false),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _handleBackNavigation();
+      },
+      child: _buildPage(context),
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
     final formatter = NumberFormat.currency(locale: 'fr_DZ', symbol: 'DA');
     final screenSize = MediaQuery.sizeOf(context);
     final screenWidth = screenSize.width;
