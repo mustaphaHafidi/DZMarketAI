@@ -82,10 +82,9 @@ se multiplient sur une meme journee.
    retire l'en-tete `Upgrade` (reproduit : meme reponse de 62 octets). Rien a corriger.
 12. FAIT en 1.0.11 : `app_version` dans le contexte de `app_errors` (constante
     `lib/src/app_version.dart`, alignee sur pubspec par un test) ; heure locale.
-13. Direct : la publication `supabase_realtime` ne contient aucune table (deja vrai dans la
-    sauvegarde du 2026-12-08). Les `.stream()` (messages, conversations, notifications) chargent
-    une fois puis l'abonnement est refuse ; erreur masquee par `app_error_service`. A corriger
-    cote serveur (ajout des tables, apres test des droits de lecture avec deux comptes).
+13. FAIT le 2027-01-01 (serveur) : messages, conversations et marques de lecture en direct,
+    sans nouvelle version (`realtime.md`). Reste pour la 1.0.13 : les notifications. Retirer
+    d'abord l'alerte locale de `notification_service.dart`, qui ferait doublon avec le push.
 
 ## Archives (deplaces tels quels, a lire seulement si la tache les concerne)
 

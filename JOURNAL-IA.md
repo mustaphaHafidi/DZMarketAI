@@ -294,6 +294,19 @@ log) → dans ce cas, passer par la voie 1.
 
 ## Journal des changements (plus récent en haut)
 
+### 2027-01-01 - Claude - messages affichés en direct
+
+- Décision du fondateur. Migration `20270101150000` appliquée en production : messages, conversations et marques
+  de lecture. Aucune nouvelle version de l'app ; règles et test dans `docs/agent/realtime.md`.
+- Avant : abonnement refusé pour tous. Après : message reçu en 0,1 à 0,2 s. Vérifié avec trois comptes d'essai
+  (acheteur, vendeur, étranger) puis dans deux navigateurs sur app.dzmarket.pro : aucun doublon, compteur de
+  non-lus juste, aucun appel pendant 15 s de silence. Comptes et conversation supprimés ensuite.
+- Confidentialité : 180 lignes réelles testées en transaction annulée, 0 destinataire en trop, 0 manquant.
+- Notifications laissées de côté : chaque alerte apparaîtrait deux fois sur les téléphones jusqu'à la 1.0.12.
+- Surveillance externe : 2 h 30 après sa création, aucun lancement automatique (retard de GitHub, voir
+  `server-ops.md`). Ne pas compter dessus pour une alerte rapide.
+- Retour arrière : `/opt/supabase/backups/sql-20270101-realtime-chat/down.sql` (essayé).
+- Non vérifié : deux vrais téléphones.
 ### 2027-01-01 - Claude - journaux techniques limités à 30 jours
 
 - Décision du fondateur. Tâche de nuit à 03h10 (`infra/hetzner/logs/`), règles dans `docs/agent/server-logs.md`.

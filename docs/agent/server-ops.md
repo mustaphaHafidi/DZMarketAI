@@ -42,6 +42,8 @@ Previous Docker versions: `/opt/supabase/backups/docker-versions-before-20270101
 - `.github/workflows/surveillance.yml`, every 30 minutes from GitHub: site, sign-in, database, one photo,
   certificates. Four tries over 3 minutes, then the run fails and GitHub e-mails the author of the file.
 - GitHub stops scheduled runs of a public repository after 60 days without activity: re-enable it in Actions.
+- Not proven yet: no scheduled run 2 h 30 after creation. A daily job planned at 03:00 UTC really starts between 10:28
+  and 11:04 UTC. Do not rely on it for a fast alert until one scheduled run is seen close to its time.
 
 ## Common Read-Only Checks
 

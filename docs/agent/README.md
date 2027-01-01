@@ -22,6 +22,7 @@ Docs limits: one topic per file, 100 lines max, lines 150 chars max, `Updated:` 
   - iOS Codemagic build, API trigger, App Store review: `mobile-deploy-ios-codemagic.md`.
 - Hetzner, Supabase stack, prod logs, web deploy: read `server-ops.md`.
   - Disk space, technical logs kept 30 days, log archives: `server-logs.md`.
+- Live messages, or adding a live table: read `realtime.md`.
 - Web build artifacts, pre-deploy gate and web guard-rails: read `web-release.md`.
 - SQL, RPC, schema, migrations, RLS: read `db-and-migrations.md`.
 - Who can read or write what, file limits, API error log: read `access-rules.md`.
