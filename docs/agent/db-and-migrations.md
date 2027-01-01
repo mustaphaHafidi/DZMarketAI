@@ -68,6 +68,14 @@ Read this for schema, SQL, RPC, RLS, and production DB work.
 - Regression test, on a throwaway copy of the schema only:
   `psql -f supabase/tests/products_blocked_test.sql`.
 
+## Account Deletion Request (2027-01-01)
+
+- `submit_account_deletion_request` records the request, makes the profile private and
+  removes push tokens. The admin processes it in the moderation screen.
+- `profiles` has no `updated_at` column: a function writing it fails at run time, not at creation.
+- Regression test, rolled back at the end, preferably on a throwaway copy:
+  `psql -f supabase/tests/account_deletion_request_test.sql`.
+
 ## Function Privileges (mandatory for every new function)
 
 - Supabase default privileges grant EXECUTE to `anon` and `authenticated`.

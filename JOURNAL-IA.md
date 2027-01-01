@@ -294,6 +294,15 @@ log) → dans ce cas, passer par la voie 1.
 
 ## Journal des changements (plus récent en haut)
 
+### 2027-01-01 - Claude - demande de suppression de compte de nouveau acceptée
+
+- La base refusait la demande (colonne absente dans la fonction). Une ligne retirée,
+  appliquée en production : web, Android et iOS corrigés sans nouvelle version.
+- Vérifié en production : test SQL en transaction annulée (17/17), puis parcours réel
+  sur app.dzmarket.pro avec un compte d'essai supprimé ensuite.
+- Retour arrière : `/opt/supabase/backups/sql-20270101-account-deletion/down.sql`.
+- Les demandes refusées avant cette date ne sont pas enregistrées : à refaire.
+
 ### 2026-11-22 - Codex - numero de contact propre a l'annonce vehicule
 
 - Remplace dans le code partage le mecanisme qui reutilisait le numero de
