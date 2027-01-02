@@ -11,6 +11,7 @@ les tests de release.
 - Crashlytics : une connexion perdue est "non fatale". Les 43 "crashs" de la semaine n'en etaient pas.
 - Essaye sur un Galaxy S21 Ultra (2027-01-02) : coupures de 30 s et 80 s, retour hache, ouverture hors ligne.
   Reste, mineur : ouverte hors ligne, la conversation garde le titre "Conversation" jusqu'a sa reouverture.
+- iPhone : la construction garde et envoie les dSYM ; lire `dSYM upload finished` (`mobile-deploy-ios-codemagic.md`).
 
 ## 1.0.13+56 - 2027-01-01, meme code sur les trois plateformes
 
