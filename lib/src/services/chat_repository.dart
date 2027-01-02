@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:dzmarket/src/config/supabase_options.dart';
 import 'package:dzmarket/src/models/chat_message.dart';
 import 'package:dzmarket/src/models/conversation.dart';
+import 'package:dzmarket/src/services/app_error_service.dart';
 import 'package:dzmarket/src/services/i18n.dart';
 import 'package:dzmarket/src/services/locale_service.dart';
 import 'package:dzmarket/src/services/moderation_service.dart';
 import 'package:dzmarket/src/services/supabase_service.dart';
 import 'package:dzmarket/src/utils/conversation_display_utils.dart';
+import 'package:dzmarket/src/utils/keep_live_stream.dart';
+import 'package:flutter/widgets.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Minimal chat repository for the Vinted-like conversation rules.
@@ -16,13 +19,26 @@ class ChatRepository {
 
   final SupabaseClient _client = supabase;
 
+  /// Live lists survive a connection loss. Nothing is reopened in the
+  /// background, where the live connection is closed on purpose.
+  Stream<T> _keepLive<T>(Stream<T> Function() open) => keepLiveStream(
+    open,
+    isConnectionError: AppErrorService.isConnectionFailure,
+    canReopen: () {
+      final state = WidgetsBinding.instance.lifecycleState;
+      return state == null ||
+          state == AppLifecycleState.resumed ||
+          state == AppLifecycleState.inactive;
+    },
+  );
+
   /// Stream visible conversations sorted client-side by last_message_at desc.
   Stream<List<Conversation>> watchConversations({
     int limit = 30,
     ConversationCursor? cursor,
   }) {
     final fetchLimit = (limit * 4).clamp(60, 200);
-    var query = _client
+    Stream<List<Map<String, dynamic>>> open() => _client
         .from(SupabaseTables.conversations)
         .stream(primaryKey: ['id'])
         .order('last_message_at', ascending: false)
@@ -31,7 +47,7 @@ class ChatRepository {
 
     // Sort + dedupe client-side to avoid heavy ORDER BY on the server
     // and to collapse legacy duplicate rooms for the same thread.
-    return query.map((rows) {
+    return _keepLive(open).map((rows) {
       final list = rows
           .map(Conversation.fromJson)
           .where(hasDisplayableConversationMessage)
@@ -108,26 +124,25 @@ class ChatRepository {
     String conversationId, {
     int limit = 30,
   }) {
-    return _client
-        .from(SupabaseTables.messages)
-        .stream(primaryKey: ['id'])
-        .eq('conversation_id', conversationId)
-        .order('created_at', ascending: false)
-        .limit(limit)
-        .map((rows) {
-          final list = rows
-              .map(ChatMessage.fromJson)
-              .where(
-                (m) => m.deletedAt == null && m.moderationStatus != 'blocked',
-              )
-              .toList();
-          list.sort((a, b) {
-            final at = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-            final bt = b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
-            return at.compareTo(bt);
-          });
-          return list;
-        });
+    return _keepLive(
+      () => _client
+          .from(SupabaseTables.messages)
+          .stream(primaryKey: ['id'])
+          .eq('conversation_id', conversationId)
+          .order('created_at', ascending: false)
+          .limit(limit),
+    ).map((rows) {
+      final list = rows
+          .map(ChatMessage.fromJson)
+          .where((m) => m.deletedAt == null && m.moderationStatus != 'blocked')
+          .toList();
+      list.sort((a, b) {
+        final at = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        final bt = b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        return at.compareTo(bt);
+      });
+      return list;
+    });
   }
 
   Future<ChatMessage> sendMessage(
@@ -415,18 +430,19 @@ class ChatRepository {
     if (userId == null) {
       return const Stream.empty();
     }
-    return _client
-        .from(SupabaseTables.reads)
-        .stream(primaryKey: ['conversation_id', 'user_id'])
-        .eq('user_id', userId)
-        .order('last_read_at', ascending: false)
-        .limit(200)
-        .map(
-          (rows) => {
-            for (final row in rows)
-              row['conversation_id'].toString(): ReadState.fromJson(row),
-          },
-        );
+    return _keepLive(
+      () => _client
+          .from(SupabaseTables.reads)
+          .stream(primaryKey: ['conversation_id', 'user_id'])
+          .eq('user_id', userId)
+          .order('last_read_at', ascending: false)
+          .limit(200),
+    ).map(
+      (rows) => {
+        for (final row in rows)
+          row['conversation_id'].toString(): ReadState.fromJson(row),
+      },
+    );
   }
 
   Future<Map<String, dynamic>?> _findMessageByDedupeKey(

@@ -87,7 +87,11 @@ Future<void> _bootstrapApp() async {
       unawaited(AppErrorService.instance.logFlutterError(details));
     };
     PlatformDispatcher.instance.onError = (error, stack) {
-      CrashlyticsService.instance.recordError(error, stack, fatal: true);
+      CrashlyticsService.instance.recordError(
+        error,
+        stack,
+        fatal: !AppErrorService.isConnectionFailure(error),
+      );
       unawaited(AppErrorService.instance.logError(error, stack, fatal: true));
       return true;
     };

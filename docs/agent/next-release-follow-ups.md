@@ -1,9 +1,16 @@
 # DZMarket - Suivi prochaine version
 
-Updated: 2027-01-01
+Updated: 2027-01-02
 Cette fiche ne contient que les constats utiles
 depuis les dernieres releases. Elle ne remplace ni les logs de production ni
 les tests de release.
+
+## 1.0.14 - prete dans `main`, a publier apres la reponse d'Apple sur la 1.0.13
+
+- Coupure Internet : la conversation ouverte ne se vide plus et repart seule (`keep_live_stream.dart`).
+- Crashlytics : une connexion perdue est "non fatale". Les 43 "crashs" de la semaine n'en etaient pas.
+- Essaye sur un Galaxy S21 Ultra (2027-01-02) : coupures de 30 s et 80 s, retour hache, ouverture hors ligne.
+  Reste, mineur : ouverte hors ligne, la conversation garde le titre "Conversation" jusqu'a sa reouverture.
 
 ## 1.0.13+56 - 2027-01-01, meme code sur les trois plateformes
 
@@ -18,9 +25,6 @@ les tests de release.
 
 ## 1.0.12+55 - 2027-01-01, remplacee le meme jour par la 1.0.13
 
-- Contenu : profil sans champ absent de la base, creation du profil manquant a la
-  connexion, echec de suppression de compte dans `app_errors` ; les mobiles recoivent
-  aussi le panneau des notifications et le filtre du profil public (web depuis decembre).
 - A tester sur un vrai telephone : appareil photo iPhone (jamais essaye).
 - Communes : noms arabes toujours absents en base (affichage latin voulu en repli) ;
   il faut un jeu de donnees fourni par le fondateur, ne rien inventer.
@@ -29,13 +33,7 @@ les tests de release.
 
 ## Audit vehicules et parite - 2026-12-08
 
-Build 51 publie le 2026-12-08 (commit `82896e8`) :
-
-| Plateforme | Etat verifie le 2026-12-08 |
-| --- | --- |
-| Web | 1.0.10+51 en ligne (`version.json`) |
-| Android (Play) | versionCode 51, piste production, `completed` |
-| iOS (App Store) | 1.0.10 (51) publiee le 2026-12-08 21:55 UTC (verifie le 2026-12-17) |
+Build 51 publie le 2026-12-08 (commit `82896e8`) sur les trois plateformes.
 
 Non verifie : parcours sur un telephone Android reel et creation / edition d'une
 annonce vehicule avec un compte connecte (aucun appareil ni compte de test).
@@ -79,8 +77,9 @@ se multiplient sur une meme journee.
    dans la meme rafale que le point 11. Les 7 anciennes : non verifiees.
 10. `job-runner` : environ 2 700 appels `post_order_event` par heure sans
     effet, et une requete `events` en 400 chaque minute (repli correct).
-11. CLOS le 2027-01-01 : les 400 du websocket viennent du reseau du telephone, qui
-   retire l'en-tete `Upgrade` (reproduit : meme reponse de 62 octets). Rien a corriger.
+11. CLOS le 2027-01-02 : les 400 du websocket viennent d'un reseau qui retire l'en-tete
+   `Upgrade` (reproduit : meme reponse de 62 octets). Les 6 series commencent a la minute ou un
+   compte est cree ou connecte, plusieurs vus depuis Google : tres probablement ses robots.
 12. FAIT en 1.0.11 : `app_version` dans le contexte de `app_errors` (constante
     `lib/src/app_version.dart`, alignee sur pubspec par un test) ; heure locale.
 13. FAIT le 2027-01-01 (serveur) : messages, conversations et marques de lecture en direct,

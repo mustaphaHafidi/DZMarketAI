@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dzmarket/src/models/app_notification.dart';
+import 'package:dzmarket/src/services/app_error_service.dart';
 import 'package:dzmarket/src/services/i18n.dart';
 import 'package:dzmarket/src/services/locale_service.dart';
 import 'package:dzmarket/src/services/notification_inbox_service.dart';
@@ -83,9 +84,10 @@ class NotificationService {
 
     final userId = Supabase.instance.client.auth.currentUser?.id;
     if (userId == null) return;
-    _prefsSub = _inboxService.watchPreferences().listen((prefs) {
-      _prefs = prefs;
-    });
+    _prefsSub = listenToPreferences(
+      _inboxService.watchPreferences(),
+      (prefs) => _prefs = prefs,
+    );
 
     _channel = Supabase.instance.client
         .channel('public:notifications:$userId')
@@ -99,6 +101,22 @@ class NotificationService {
         )
         .subscribe();
   }
+
+  /// Keeps the last known preferences when the live connection is lost.
+  @visibleForTesting
+  static StreamSubscription<NotificationPreferences> listenToPreferences(
+    Stream<NotificationPreferences> preferences,
+    void Function(NotificationPreferences) onPreferences,
+  ) => preferences.listen(
+    onPreferences,
+    onError: (Object error, StackTrace stackTrace) => unawaited(
+      AppErrorService.instance.logError(
+        error,
+        stackTrace,
+        context: 'notifications.preferences',
+      ),
+    ),
+  );
 
   Future<void> dispose() async {
     await _authSub?.cancel();
