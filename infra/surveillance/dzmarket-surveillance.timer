@@ -1,0 +1,9 @@
+[Unit]
+Description=Lance la surveillance de DZMarket toutes les 5 minutes
+
+[Timer]
+OnCalendar=*:2/5
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

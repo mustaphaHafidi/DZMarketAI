@@ -1,3 +1,4 @@
 # Files copied to the Linux server must keep LF, whatever core.autocrlf says.
 *.sh text eol=lf
 *.cron text eol=lf
+infra/surveillance/* text eol=lf
