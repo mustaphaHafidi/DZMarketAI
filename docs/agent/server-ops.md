@@ -1,6 +1,6 @@
 # Server Ops Notes
 
-Updated: 2027-01-01
+Updated: 2027-01-02
 
 Read this for production checks, Supabase self-hosting, Hetzner, web deploy, and logs.
 
@@ -39,11 +39,15 @@ Previous Docker versions: `/opt/supabase/backups/docker-versions-before-20270101
 
 ## External Monitoring
 
-- `.github/workflows/surveillance.yml`, every 30 minutes from GitHub: site, sign-in, database, one photo,
-  certificates. Four tries over 3 minutes, then the run fails and GitHub e-mails the author of the file.
+- Main alert since 2027-01-02: `dzm-db-01` checks site, sign-in, database, one photo and certificates every 5 minutes.
+  Source: `infra/surveillance/`. Three tries over 90 s, then one e-mail to the DZMarket contact address, a reminder
+  every 6 hours and one message when everything answers again. Nothing installed on the app server.
+- On the server: `/opt/dzmarket-surveillance/`, mail settings in `/etc/dzmarket-surveillance/mail.env` (root only,
+  copied from the app server `.env`: copy them again if the SMTP password changes).
+- Check: `systemctl list-timers dzmarket-surveillance.timer` and `journalctl -u dzmarket-surveillance -n 20`.
+  Stop: `systemctl disable --now dzmarket-surveillance.timer`.
+- `.github/workflows/surveillance.yml` stays as a second look from GitHub (planned every 30 minutes, really 4 runs a day).
 - GitHub stops scheduled runs of a public repository after 60 days without activity: re-enable it in Actions.
-- Not proven yet: no scheduled run 2 h 30 after creation. A daily job planned at 03:00 UTC really starts between 10:28
-  and 11:04 UTC. Do not rely on it for a fast alert until one scheduled run is seen close to its time.
 
 ## Common Read-Only Checks
 

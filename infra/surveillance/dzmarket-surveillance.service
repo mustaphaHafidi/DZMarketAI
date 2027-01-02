@@ -1,0 +1,19 @@
+[Unit]
+Description=Surveillance de DZMarket (site, API, base, photos, certificats)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /opt/dzmarket-surveillance/surveillance.py
+LoadCredential=mail.env:/etc/dzmarket-surveillance/mail.env
+DynamicUser=yes
+StateDirectory=dzmarket-surveillance
+TimeoutStartSec=15min
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+MemoryMax=200M

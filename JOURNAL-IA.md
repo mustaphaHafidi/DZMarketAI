@@ -294,6 +294,13 @@ log) → dans ce cas, passer par la voie 1.
 
 ## Journal des changements (plus récent en haut)
 
+### 2027-01-02 - Claude - surveillance du site toutes les 5 minutes
+
+- Accord du fondateur : dzm-db-01 vérifie site, connexion, base, photos et certificats, et écrit à l'adresse de contact en cas de panne.
+- Essai réel : panne simulée = une alerte ; second passage = rien ; retour = un message. Passages automatiques vus à 17h57 et 18h02.
+- Aucun changement dans l'application ni sur le serveur des applis. Détail : `docs/agent/server-ops.md`, sources `infra/surveillance/`.
+- Crashlytics iPhone relu : les 3 événements de la 1.0.11 sont des connexions en direct perdues ou expirées, déjà traitées pour la 1.0.14.
+
 ### 2027-01-02 - Claude - construction iPhone : plantages lisibles dans Firebase
 
 - Firebase gardait 3 événements iPhone de la 1.0.11 sans pouvoir les lire : les dSYM n'étaient ni envoyés ni gardés.
