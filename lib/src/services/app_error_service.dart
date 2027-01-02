@@ -36,6 +36,25 @@ class AppErrorService {
     return hints.any(lowered.contains);
   }
 
+  static const _liveConnectionNoise = <String>[
+    'realtimesubscribeexception(channelerror',
+    'realtimesubscribeexception(status: realtimesubscribestatus.timedout',
+    'realtimesubscribeexception(status: realtimesubscribestatus.channelerror',
+    'realtimecloseevent(code: 1006',
+    'websocketchannelexception',
+    'channelerror',
+    'timedout, details: null',
+    'websocket exception',
+    'closed before the connection was established',
+  ];
+
+  /// A lost or refused connection: expected on a phone, never a crash.
+  static bool isConnectionFailure(Object error) {
+    final message = error.toString();
+    return isNetworkFailure(message) ||
+        _liveConnectionNoise.any(message.toLowerCase().contains);
+  }
+
   @visibleForTesting
   static bool shouldMarkFatal({
     required String message,
@@ -64,18 +83,7 @@ class AppErrorService {
       return true;
     }
 
-    const realtimeNoise = <String>[
-      'realtimesubscribeexception(channelerror',
-      'realtimesubscribeexception(status: realtimesubscribestatus.timedout',
-      'realtimesubscribeexception(status: realtimesubscribestatus.channelerror',
-      'realtimecloseevent(code: 1006',
-      'websocketchannelexception',
-      'channelerror',
-      'timedout, details: null',
-      'websocket exception',
-      'closed before the connection was established',
-    ];
-    if (realtimeNoise.any(loweredMessage.contains)) {
+    if (_liveConnectionNoise.any(loweredMessage.contains)) {
       return true;
     }
 

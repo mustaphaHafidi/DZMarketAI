@@ -66,6 +66,9 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
   String? _orderShippingOption;
   final Map<String, String?> _orderIdByTrackingCache = {};
   String? _lastRenderedMessageId;
+
+  /// Kept on screen while the connection is lost.
+  List<ChatMessage> _lastMessages = const [];
   late Future<void> _conversationFuture;
   late Future<_ProductHeaderData?> _headerFuture;
   late Future<_ParticipantProfileData?> _participantProfileFuture;
@@ -1439,7 +1442,8 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                       ? const Stream<List<ChatMessage>>.empty()
                       : _repo.watchMessages(_conversationId!),
                   builder: (context, snapshot) {
-                    final messages = snapshot.data ?? const [];
+                    if (snapshot.hasData) _lastMessages = snapshot.data!;
+                    final messages = _lastMessages;
                     final latestOfferMessageByOfferId = <String, String>{};
                     final conversationHasArrangedSignal = messages.any((m) {
                       final key = m.payload?['i18n_key']?.toString();
@@ -1463,8 +1467,20 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                       _scheduleScrollToLatest(animate: animate);
                     }
                     if (messages.isEmpty) {
+                      final error = snapshot.error;
+                      final offline =
+                          error != null &&
+                          AppErrorService.isConnectionFailure(error);
                       return Center(
-                        child: Text(L10n.tr(context, 'chat.room.empty')),
+                        child: Text(
+                          L10n.tr(
+                            context,
+                            offline
+                                ? 'chat.offline_reconnecting'
+                                : 'chat.room.empty',
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                       );
                     }
                     return RefreshIndicator(

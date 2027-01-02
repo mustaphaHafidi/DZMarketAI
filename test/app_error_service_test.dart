@@ -95,6 +95,26 @@ void main() {
       expect(skipped, isFalse);
     });
 
+    test('a lost connection is not a crash, a real defect still is', () {
+      const lost = <String>[
+        'RealtimeSubscribeException(status: RealtimeSubscribeStatus.channelError, '
+            'details: RealtimeCloseEvent(code: 1002, reason: ))',
+        'RealtimeSubscribeException(status: RealtimeSubscribeStatus.channelError, '
+            'details: Exception: "InvalidJWTToken: Token has expired 6349 seconds ago")',
+        'RealtimeSubscribeException(status: RealtimeSubscribeStatus.timedOut, '
+            'details: null)',
+        "ClientException with SocketException: Failed host lookup: 'api.dzmarket.pro'",
+      ];
+      const defects = <String>[
+        'Null check operator used on a null value',
+        'RangeError (index): Invalid value: Valid value range is empty: 0',
+        'PostgrestException(message: permission denied, code: 42501)',
+      ];
+
+      expect(lost.where(AppErrorService.isConnectionFailure), lost);
+      expect(defects.where(AppErrorService.isConnectionFailure), isEmpty);
+    });
+
     test('classifies transient API failures as non-fatal', () {
       const message =
           'ClientException with SocketException: Connection timed out '
