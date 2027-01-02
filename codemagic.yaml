@@ -83,8 +83,25 @@ workflows:
             exit 1
           fi
           echo "Using IPA: $IPA_PATH"
+      # Sans ces fichiers, Crashlytics ne sait pas lire un plantage iPhone, et une
+      # reconstruction ne les redonne pas. Copie d'abord, envoi ensuite ; un echec
+      # ici ne bloque pas la publication.
+      - name: Keep and upload crash symbols (dSYM)
+        ignore_failure: true
+        script: |
+          set -e
+          DSYM_DIR="$CM_BUILD_DIR/build/ios/archive/Runner.xcarchive/dSYMs"
+          mkdir -p "$CM_BUILD_DIR/build/ios/symbols"
+          dwarfdump --uuid "$DSYM_DIR/Runner.app.dSYM"
+          (cd "$DSYM_DIR" && zip -qry "$CM_BUILD_DIR/build/ios/symbols/dsyms-$APP_BUILD_NAME-$APP_BUILD_NUMBER.zip" .)
+          ls -lh "$CM_BUILD_DIR/build/ios/symbols"
+          "$CM_BUILD_DIR/ios/Pods/FirebaseCrashlytics/upload-symbols" \
+            -gsp "$CM_BUILD_DIR/ios/Runner/GoogleService-Info.plist" \
+            -p ios "$DSYM_DIR"
+          echo "dSYM upload finished"
     artifacts:
       - build/**/*.ipa
+      - build/ios/symbols/*.zip
       - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
