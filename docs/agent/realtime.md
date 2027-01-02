@@ -1,6 +1,6 @@
 # Live Updates (Realtime)
 
-Updated: 2027-01-01
+Updated: 2027-01-02
 
 Read this before adding a live table, or when a message does not appear by itself.
 
@@ -23,6 +23,16 @@ Read this before adding a live table, or when a message does not appear by itsel
 - A screen that writes to a table it also listens to can loop. Check this in every installed version before
   adding a table. The chat room writes `reads` and does not listen to it.
 - `orders`, `offers`, `favorites`, `addresses`, `driver_positions` still load once: same refusal as before.
+
+## Lost Connection
+
+- Each loss reaches `.stream()` as an error: a `StreamBuilder` then drops its data. If the reload after the
+  reconnection fails, the stream ends for good. Wrap a live list with `keepLiveStream`
+  (`lib/src/utils/keep_live_stream.dart`); the three chat lists already use it.
+- A direct `.listen()` on a live stream needs `onError`, otherwise Crashlytics counts one "crash" per loss.
+- `RealtimeSubscribeException` in Crashlytics is not an app exit: count the events per session first.
+- Phone test over USB: `adb shell svc wifi disable` and `svc data disable`, then send from the other account.
+  Measured after the network returns: a missed message shows in 19 to 30 s, Wi-Fi reconnection included.
 
 ## Test And Rollback
 

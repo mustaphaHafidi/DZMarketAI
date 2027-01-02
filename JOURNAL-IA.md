@@ -294,6 +294,20 @@ log) → dans ce cas, passer par la voie 1.
 
 ## Journal des changements (plus récent en haut)
 
+### 2027-01-02 - Claude - coupure Internet : la conversation reste affichée (pour la 1.0.14, pas encore publiée)
+
+- Signalé par le fondateur : erreurs Firebase « Realtime ». 43 en 7 jours, 7 utilisateurs, mais l'app ne se fermait pas :
+  une connexion perdue était notée « fatale » (l'écoute des préférences n'avait pas de `onError`, depuis février).
+- Défaut visible trouvé en cherchant : pendant une coupure, la conversation ouverte affichait « Pas encore de messages »,
+  et la liste ne repartait plus si la première relecture échouait. Corrigé par `lib/src/utils/keep_live_stream.dart`.
+- Crashlytics : connexion perdue en non fatal, les autres erreurs restent fatales. `app_errors` inchangé.
+- Essayé sur un Galaxy S21 Ultra (app d'essai, vraie base) : coupures de 30 s et 80 s, retour haché, ouverture hors ligne.
+  Messages toujours affichés ; ceux reçus entre-temps arrivent seuls en 19 à 30 s ; direct intact ensuite ; 0 fermeture.
+- Comptes, conversation et messages d'essai supprimés (mêmes totaux avant et après), app d'essai désinstallée.
+- 349 connexions refusées (400) : réseau qui retire l'en-tête `Upgrade`, très probablement des robots de Google. Rien à corriger.
+- Reste, mineur : ouverte hors ligne, la conversation garde le titre « Conversation » jusqu'à sa réouverture.
+- Non vérifié : un vrai iPhone ; la baisse des erreurs dans Firebase, visible seulement après la publication.
+
 ### 2027-01-01 - Claude - version 1.0.13+56 publiée
 
 - Accord du fondateur. Site en ligne (21 h 46) ; Google Play production `completed` ; iOS en attente de la revue
