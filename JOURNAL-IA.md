@@ -294,6 +294,16 @@ log) → dans ce cas, passer par la voie 1.
 
 ## Journal des changements (plus récent en haut)
 
+### 2027-01-02 - Claude - construction iPhone : plantages lisibles dans Firebase
+
+- Firebase gardait 3 événements iPhone de la 1.0.11 sans pouvoir les lire : les dSYM n'étaient ni envoyés ni gardés.
+- `codemagic.yaml` : une étape copie les dSYM dans les fichiers du build, puis les envoie. Un échec ne bloque pas la sortie.
+- Essai réel sur une branche temporaire sans envoi à Apple (supprimée ensuite) : 3 fichiers acceptés, copie de 43 Mo gardée.
+- Cette construction porte le même identifiant que la 1.0.13 envoyée à Apple : ses futurs plantages sont donc lisibles.
+- 1.0.11 : dSYM refait depuis les symboles contenus dans l'IPA publiée, accepté par Firebase. Méthode contrôlée sur un build
+  dont le dSYM officiel existe : 99,97 % de 20 000 adresses au hasard donnent la même fonction.
+- Détail : `docs/agent/mobile-deploy-ios-codemagic.md`.
+
 ### 2027-01-02 - Claude - coupure Internet : la conversation reste affichée (pour la 1.0.14, pas encore publiée)
 
 - Signalé par le fondateur : erreurs Firebase « Realtime ». 43 en 7 jours, 7 utilisateurs, mais l'app ne se fermait pas :

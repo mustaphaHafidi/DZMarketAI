@@ -1,6 +1,6 @@
 # PC2 Mobile Deploy - iOS from Codemagic
 
-Updated: 2026-12-09. Moved verbatim from mobile-pc2-deploy.md (English). Contract and Go/No-Go: mobile-pc2-deploy.md.
+Updated: 2027-01-02. Moved verbatim from mobile-pc2-deploy.md (English). Contract and Go/No-Go: mobile-pc2-deploy.md.
 
 ## iOS From Codemagic
 
@@ -21,10 +21,8 @@ Updated: 2026-12-09. Moved verbatim from mobile-pc2-deploy.md (English). Contrac
 
 ### Triggering and watching the build through the API (verified 2026-11-19)
 
-The workflow id to pass to the API is the YAML key under `workflows:` in
-`codemagic.yaml` (currently `ios-testflight`), not the human-readable
-`name:` field. The app id does not change between releases — look it up
-once with `GET /apps` if forgotten, never guess it.
+The workflow id to pass to the API is the YAML key under `workflows:` in `codemagic.yaml` (currently `ios-testflight`),
+not the human-readable `name:` field. The app id never changes — look it up with `GET /apps`, never guess it.
 
 ```powershell
 # 1) Load the token from the Windows user env var — never print it, never ask for it
@@ -53,10 +51,8 @@ $b.build.status
 $b.build.appStoreConnectTasks   # "finished" with no errorMessage = actually in TestFlight
 ```
 
-A `finished` top-level build status only means the pipeline ran to
-completion — check `buildActions` (per-step status) and
-`appStoreConnectTasks` separately; a build can finish `failed` specifically
-at the `Publishing` step while `Build IPA` succeeded.
+A `finished` top-level build status only means the pipeline ran to completion — check `buildActions` (per-step status)
+and `appStoreConnectTasks` separately; a build can finish `failed` at `Publishing` while `Build IPA` succeeded.
 
 ### Build-number collision across platforms (hit 2026-11-19, costs a wasted build)
 
@@ -78,12 +74,20 @@ $builds = Invoke-RestMethod -Method Get `
 $builds.builds | Select-Object -First 5 _id, status, startedAt, finishedAt
 ```
 
-If a prior successful build already used the current `APP_BUILD_NUMBER`
-and new commits have landed on `main` since that build's commit, iOS needs
-its own incremented build number (e.g. Android stays `49`, iOS moves to
-`50`) to carry the new code to TestFlight — **always ask the founder before
-bumping**, even when the only reason is this collision, since it breaks the
-usual Android/iOS number parity.
+If a prior successful build already used the current `APP_BUILD_NUMBER` and new commits have landed on `main` since,
+iOS needs its own incremented build number (e.g. Android stays `49`, iOS moves to `50`) — **always ask the founder
+before bumping**, even for this collision only, since it breaks the usual Android/iOS number parity.
+
+### Crash symbols (dSYM), since 1.0.14
+
+- Without them Crashlytics cannot read an iPhone crash. Missing for 1.0.11 (found with 3 waiting events), sent afterwards
+  for 1.0.11 and 1.0.13. 1.0.12 was never released on iPhone.
+- Lost file: rebuild the same commit, version and number with the same Flutter and Xcode. Checked on 1.0.13: same
+  identifier. Do it on a branch without the `publishing` block. If a tool has changed, the identifier differs; the IPA
+  then still holds the names (`Symbols/<UUID>.symbols`), which can be converted into a dSYM.
+- The step `Keep and upload crash symbols (dSYM)` keeps a zip in the build files, then uploads. It never blocks a release,
+  so after each iPhone build read its log line `dSYM upload finished`.
+- "0 issue" on iPhone means nothing while the `dSYMs` tab of Crashlytics lists a missing file.
 
 ### App Store review submission (verified 2026-12-08)
 

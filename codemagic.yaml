@@ -83,9 +83,8 @@ workflows:
             exit 1
           fi
           echo "Using IPA: $IPA_PATH"
-      # Sans ces fichiers, Crashlytics ne sait pas lire un plantage iPhone, et une
-      # reconstruction ne les redonne pas. Copie d'abord, envoi ensuite ; un echec
-      # ici ne bloque pas la publication.
+      # Sans ces fichiers, Crashlytics ne sait pas lire un plantage iPhone. Copie
+      # d'abord, envoi ensuite ; un echec ici ne bloque pas la publication.
       - name: Keep and upload crash symbols (dSYM)
         ignore_failure: true
         script: |
