@@ -2,7 +2,7 @@
 """Verifie DZMarket de l'exterieur et envoie un e-mail en cas de panne.
 
 Lance toutes les 5 minutes par systemd sur dzm-db-01. Aucun secret ici : les
-reglages d'envoi viennent de mail.env (voir docs/agent/monitoring.md).
+reglages d'envoi viennent de mail.env (voir docs/agent/server-ops.md).
 """
 import json
 import os
@@ -12,6 +12,7 @@ import ssl
 import sys
 import time
 import urllib.request
+from urllib.parse import quote
 from datetime import datetime, timezone
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate, make_msgid
@@ -26,14 +27,23 @@ TRIES = int(os.environ.get("SURVEILLANCE_ESSAIS", "3"))
 PAUSE = 45  # Un redemarrage de serveur (~40 s) ne doit pas alerter.
 REMINDER = 6 * 3600
 CERT_DAYS = 10
+PHOTOS = "https://api.dzmarket.pro/storage/v1/object/public/products/"
+MAX_BYTES = 1_000_000
+
+# HTTPS seulement, sans redirection ni fichier local : l'adresse d'une photo vient d'une annonce.
+WEB = urllib.request.OpenerDirector()
+for handler in (
+    urllib.request.HTTPSHandler,
+    urllib.request.HTTPErrorProcessor,
+    urllib.request.HTTPDefaultErrorHandler,
+):
+    WEB.add_handler(handler())
 
 
 def get(url, **headers):
     headers["User-Agent"] = "DZMarket-surveillance"
-    with urllib.request.urlopen(
-        urllib.request.Request(url, headers=headers), timeout=20
-    ) as response:
-        return response.read(), response.headers.get("Content-Type", "")
+    with WEB.open(urllib.request.Request(url, headers=headers), timeout=20) as response:
+        return response.read(MAX_BYTES), response.headers.get("Content-Type", "")
 
 
 def check():
@@ -44,7 +54,8 @@ def check():
         try:
             return action()
         except Exception as error:  # Toute erreur compte comme une panne.
-            failures[name] = f"{type(error).__name__} : {error}"[:200]
+            reason = f"{type(error).__name__} : {error}"[:200]
+            failures[name] = "".join(c if c.isprintable() else " " for c in reason)
 
     attempt("site de l'application", lambda: json.loads(get(f"{APP}/version.json")[0])["version"])
     attempt("site www", lambda: get(WWW))
@@ -60,19 +71,26 @@ def check():
         attempt("connexion des comptes", lambda: get(f"{api}/auth/v1/health", apikey=key))
         query = (
             "products?select=image_url&moderation_status=eq.approved&is_archived=eq.false"
-            "&image_url=not.is.null&order=created_at.desc&limit=1"
+            f"&image_url=like.{quote(PHOTOS, safe='')}*&order=created_at.desc&limit=5"
         )
-        rows = attempt(
-            "base de donnees",
-            lambda: json.loads(get(f"{api}/rest/v1/{query}", apikey=key)[0])[0]["image_url"],
-        )
-        if rows:
 
-            def photo():
-                kind = get(rows)[1]
-                if not kind.startswith("image/"):
-                    raise ValueError(f"type recu {kind}")
+        def latest_photos():
+            rows = json.loads(get(f"{api}/rest/v1/{query}", apikey=key)[0])
+            return [row["image_url"] for row in rows if row["image_url"].startswith(PHOTOS)]
 
+        urls = attempt("base de donnees", latest_photos)
+
+        def photo():
+            # Une seule annonce abimee ne doit pas alerter : une photo sur cinq suffit.
+            for url in urls:
+                try:
+                    if get(url)[1].startswith("image/"):
+                        return
+                except Exception:
+                    continue
+            raise ValueError(f"aucune des {len(urls)} dernieres photos ne s'ouvre")
+
+        if urls is not None:
             attempt("photos", photo)
 
     for host in HOSTS:
@@ -132,7 +150,8 @@ def main():
     now = time.time()
     if failures:
         since = state.get("since", started)
-        if now - state.get("mailed", 0) < REMINDER:
+        already_told = set(failures) <= set(state.get("parts", []))
+        if already_told and now - state["mailed"] < REMINDER:
             return
         listing = "\n".join(f"- {name} : {reason}" for name, reason in failures.items())
         send(
@@ -142,7 +161,7 @@ def main():
             "Un rappel part toutes les 6 heures tant que la panne dure, et un message au retour.\n",
         )
         # Ecrit apres l'envoi : si l'e-mail echoue, le passage suivant recommence.
-        state_file.write_text(json.dumps({"since": since, "mailed": now}))
+        state_file.write_text(json.dumps({"since": since, "mailed": now, "parts": list(failures)}))
     elif state:
         minutes = round((now - state["since"]) / 60)
         send(

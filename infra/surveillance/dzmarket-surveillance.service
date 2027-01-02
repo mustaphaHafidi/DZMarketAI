@@ -17,3 +17,5 @@ PrivateTmp=yes
 PrivateDevices=yes
 CapabilityBoundingSet=
 MemoryMax=200M
+# Jamais vers le reseau prive des serveurs.
+IPAddressDeny=10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16
